@@ -1,4 +1,4 @@
-// Generated from c:/Users/RaulT/OneDrive/Documentos/antla/slapchop/coci/src/main/antlr4/com/slapchop/slapchop.g4 by ANTLR 4.13.1
+// Generated from c:/Users/lopez/Desktop/SlapChop/coci/src/main/antlr4/com/slapchop/slapchop.g4 by ANTLR 4.13.1
 import org.antlr.v4.runtime.Lexer;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.Token;

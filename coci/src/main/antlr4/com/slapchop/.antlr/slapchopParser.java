@@ -1,4 +1,4 @@
-// Generated from c:/Users/RaulT/OneDrive/Documentos/antla/slapchop/coci/src/main/antlr4/com/slapchop/slapchop.g4 by ANTLR 4.13.1
+// Generated from c:/Users/lopez/Desktop/SlapChop/coci/src/main/antlr4/com/slapchop/slapchop.g4 by ANTLR 4.13.1
 import org.antlr.v4.runtime.atn.*;
 import org.antlr.v4.runtime.dfa.DFA;
 import org.antlr.v4.runtime.*;
@@ -122,6 +122,14 @@ public class slapchopParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_cocina; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterCocina(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitCocina(this);
+		}
 	}
 
 	public final CocinaContext cocina() throws RecognitionException {
@@ -189,6 +197,14 @@ public class slapchopParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_ingrediente; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterIngrediente(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitIngrediente(this);
+		}
 	}
 
 	public final IngredienteContext ingrediente() throws RecognitionException {
@@ -280,6 +296,14 @@ public class slapchopParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_comentario; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterComentario(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitComentario(this);
+		}
 	}
 
 	public final ComentarioContext comentario() throws RecognitionException {
@@ -315,6 +339,14 @@ public class slapchopParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_cantidad; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterCantidad(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitCantidad(this);
+		}
 	}
 
 	public final CantidadContext cantidad() throws RecognitionException {
@@ -370,6 +402,14 @@ public class slapchopParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_agregar; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterAgregar(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitAgregar(this);
+		}
 	}
 
 	public final AgregarContext agregar() throws RecognitionException {
@@ -426,6 +466,14 @@ public class slapchopParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_calculo; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterCalculo(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitCalculo(this);
+		}
 	}
 
 	public final CalculoContext calculo() throws RecognitionException {
@@ -494,6 +542,14 @@ public class slapchopParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_alimento; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterAlimento(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitAlimento(this);
+		}
 	}
 
 	public final AlimentoContext alimento() throws RecognitionException {
@@ -562,6 +618,14 @@ public class slapchopParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_racion; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterRacion(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitRacion(this);
+		}
 	}
 
 	public final RacionContext racion() throws RecognitionException {
@@ -657,6 +721,14 @@ public class slapchopParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_lleva; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterLleva(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitLleva(this);
+		}
 	}
 
 	public final LlevaContext lleva() throws RecognitionException {
@@ -775,6 +847,14 @@ public class slapchopParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_tiempo; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterTiempo(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitTiempo(this);
+		}
 	}
 
 	public final TiempoContext tiempo() throws RecognitionException {
@@ -880,6 +960,14 @@ public class slapchopParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_comparar; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterComparar(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitComparar(this);
+		}
 	}
 
 	public final CompararContext comparar() throws RecognitionException {
@@ -919,6 +1007,14 @@ public class slapchopParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_es; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterEs(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitEs(this);
+		}
 	}
 
 	public final EsContext es() throws RecognitionException {
@@ -963,6 +1059,14 @@ public class slapchopParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_foto; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterFoto(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitFoto(this);
+		}
 	}
 
 	public final FotoContext foto() throws RecognitionException {
@@ -1004,6 +1108,14 @@ public class slapchopParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_recetario; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterRecetario(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitRecetario(this);
+		}
 	}
 
 	public final RecetarioContext recetario() throws RecognitionException {
@@ -1052,6 +1164,14 @@ public class slapchopParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_proporcion; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterProporcion(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitProporcion(this);
+		}
 	}
 
 	public final ProporcionContext proporcion() throws RecognitionException {
