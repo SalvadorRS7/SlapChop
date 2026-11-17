@@ -17,23 +17,24 @@ public class slapchopParser extends Parser {
 	protected static final PredictionContextCache _sharedContextCache =
 		new PredictionContextCache();
 	public static final int
-		OP_SUM=1, OP_RES=2, OP_MUL=3, OP_DIV=4, OP_POTE=5, OP_RAI=6, PAR_D=7, 
-		PAR_I=8, LLA_D=9, LLA_I=10, PUN_COM=11, GATO=12, TERMINA=13, SERVIR=14, 
+		OP_SUM=1, OP_RES=2, OP_MUL=3, OP_DIV=4, OP_POTE=5, OP_RAI=6, PAR_I=7, 
+		PAR_D=8, LLA_I=9, LLA_D=10, PUN_COM=11, GATO=12, TERMINA=13, SERVIR=14, 
 		RECETARIO=15, INCREMENTO=16, IF=17, ELSEIF=18, ELSE=19, WHILE=20, FOR=21, 
-		OR=22, AND=23, NOT=24, IMRPIMIR=25, LEER=26, OP_COMENTARIO=27, OP_MAYA=28, 
-		OP_MENA=29, OP_ASIGNAR=30, OP_IGUAL=31, OP_MAYA_IGUAL=32, OP_MENA_IGUAL=33, 
-		OP_DIFERENTE=34, ENTERO=35, FLOAT=36, CADENA=37, BOOL=38, CHAR=39, PORCION=40, 
-		GRAMO=41, RECETA=42, CEBOLLA=43, CHARAL=44, INGREDIENTE=45, WS=46;
+		OR=22, AND=23, NOT=24, IMRPIMIR=25, LEER=26, OP_MAYA=27, OP_MENA=28, OP_ASIGNAR=29, 
+		OP_IGUAL=30, OP_MAYA_IGUAL=31, OP_MENA_IGUAL=32, OP_DIFERENTE=33, ENTERO=34, 
+		FLOAT=35, CADENA=36, BOOL=37, CHAR=38, VERDADERO=39, FALSO=40, PORCION=41, 
+		GRAMO=42, RECETA=43, INGREDIENTE=44, COMENTARIO=45, WS=46;
 	public static final int
-		RULE_cocina = 0, RULE_ingrediente = 1, RULE_comentario = 2, RULE_cantidad = 3, 
-		RULE_agregar = 4, RULE_calculo = 5, RULE_alimento = 6, RULE_racion = 7, 
-		RULE_lleva = 8, RULE_tiempo = 9, RULE_comparar = 10, RULE_es = 11, RULE_foto = 12, 
-		RULE_recetario = 13, RULE_proporcion = 14;
+		RULE_programa = 0, RULE_cocina = 1, RULE_ingrediente = 2, RULE_cantidad = 3, 
+		RULE_agregar = 4, RULE_poner = 5, RULE_calculo = 6, RULE_alimento = 7, 
+		RULE_racion = 8, RULE_proporcion = 9, RULE_lleva = 10, RULE_tiempo = 11, 
+		RULE_incremento = 12, RULE_comparar = 13, RULE_es = 14, RULE_foto = 15, 
+		RULE_recetario = 16;
 	private static String[] makeRuleNames() {
 		return new String[] {
-			"cocina", "ingrediente", "comentario", "cantidad", "agregar", "calculo", 
-			"alimento", "racion", "lleva", "tiempo", "comparar", "es", "foto", "recetario", 
-			"proporcion"
+			"programa", "cocina", "ingrediente", "cantidad", "agregar", "poner", 
+			"calculo", "alimento", "racion", "proporcion", "lleva", "tiempo", "incremento", 
+			"comparar", "es", "foto", "recetario"
 		};
 	}
 	public static final String[] ruleNames = makeRuleNames();
@@ -43,21 +44,21 @@ public class slapchopParser extends Parser {
 			null, "'+'", "'-'", "'*'", "'/'", "'^'", "'*/'", "'('", "')'", "'{'", 
 			"'}'", "'$'", "'#'", "'!'", "'#>'", "'<#'", "'++'", "'servilleta'", "'trapo'", 
 			"'mancha'", "'microondas'", "'guisar'", "'horno'", "'a\u00F1adir'", "'quitamos'", 
-			"'servir'", "'ponsarten'", null, "'trigliceridos'", "'colesterol'", "'-->'", 
+			"'servir'", "'ponsarten'", "'trigliceridos'", "'colesterol'", "'-->'", 
 			"'<-->'", "'fideo'", "'pepino'", "'aceituna'", "'porcion'", "'gramo'", 
-			"'receta'", "'cebolla'", "'charal'"
+			"'receta'", "'cebolla'", "'charal'", "'tambien'", "'tamal'"
 		};
 	}
 	private static final String[] _LITERAL_NAMES = makeLiteralNames();
 	private static String[] makeSymbolicNames() {
 		return new String[] {
-			null, "OP_SUM", "OP_RES", "OP_MUL", "OP_DIV", "OP_POTE", "OP_RAI", "PAR_D", 
-			"PAR_I", "LLA_D", "LLA_I", "PUN_COM", "GATO", "TERMINA", "SERVIR", "RECETARIO", 
+			null, "OP_SUM", "OP_RES", "OP_MUL", "OP_DIV", "OP_POTE", "OP_RAI", "PAR_I", 
+			"PAR_D", "LLA_I", "LLA_D", "PUN_COM", "GATO", "TERMINA", "SERVIR", "RECETARIO", 
 			"INCREMENTO", "IF", "ELSEIF", "ELSE", "WHILE", "FOR", "OR", "AND", "NOT", 
-			"IMRPIMIR", "LEER", "OP_COMENTARIO", "OP_MAYA", "OP_MENA", "OP_ASIGNAR", 
-			"OP_IGUAL", "OP_MAYA_IGUAL", "OP_MENA_IGUAL", "OP_DIFERENTE", "ENTERO", 
-			"FLOAT", "CADENA", "BOOL", "CHAR", "PORCION", "GRAMO", "RECETA", "CEBOLLA", 
-			"CHARAL", "INGREDIENTE", "WS"
+			"IMRPIMIR", "LEER", "OP_MAYA", "OP_MENA", "OP_ASIGNAR", "OP_IGUAL", "OP_MAYA_IGUAL", 
+			"OP_MENA_IGUAL", "OP_DIFERENTE", "ENTERO", "FLOAT", "CADENA", "BOOL", 
+			"CHAR", "VERDADERO", "FALSO", "PORCION", "GRAMO", "RECETA", "INGREDIENTE", 
+			"COMENTARIO", "WS"
 		};
 	}
 	private static final String[] _SYMBOLIC_NAMES = makeSymbolicNames();
@@ -111,6 +112,53 @@ public class slapchopParser extends Parser {
 		_interp = new ParserATNSimulator(this,_ATN,_decisionToDFA,_sharedContextCache);
 	}
 
+	public static class ProgramaContext extends ParserRuleContext {
+		public CocinaContext cocina() {
+			return getRuleContext(CocinaContext.class,0);
+		}
+		public TerminalNode EOF() { return getToken(slapchopParser.EOF, 0); }
+		public ProgramaContext(ParserRuleContext parent, int invokingState) {
+			super(parent, invokingState);
+		}
+		@Override public int getRuleIndex() { return RULE_programa; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterPrograma(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitPrograma(this);
+		}
+		@Override
+		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
+			if ( visitor instanceof slapchopVisitor ) return ((slapchopVisitor<? extends T>)visitor).visitPrograma(this);
+			else return visitor.visitChildren(this);
+		}
+	}
+
+	public final ProgramaContext programa() throws RecognitionException {
+		ProgramaContext _localctx = new ProgramaContext(_ctx, getState());
+		enterRule(_localctx, 0, RULE_programa);
+		try {
+			enterOuterAlt(_localctx, 1);
+			{
+			setState(34);
+			cocina();
+			setState(35);
+			match(EOF);
+			}
+		}
+		catch (RecognitionException re) {
+			_localctx.exception = re;
+			_errHandler.reportError(this, re);
+			_errHandler.recover(this, re);
+		}
+		finally {
+			exitRule();
+		}
+		return _localctx;
+	}
+
 	public static class CocinaContext extends ParserRuleContext {
 		public List<IngredienteContext> ingrediente() {
 			return getRuleContexts(IngredienteContext.class);
@@ -139,25 +187,25 @@ public class slapchopParser extends Parser {
 
 	public final CocinaContext cocina() throws RecognitionException {
 		CocinaContext _localctx = new CocinaContext(_ctx, getState());
-		enterRule(_localctx, 0, RULE_cocina);
+		enterRule(_localctx, 2, RULE_cocina);
 		int _la;
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(31); 
+			setState(38); 
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			do {
 				{
 				{
-				setState(30);
+				setState(37);
 				ingrediente();
 				}
 				}
-				setState(33); 
+				setState(40); 
 				_errHandler.sync(this);
 				_la = _input.LA(1);
-			} while ( (((_la) & ~0x3f) == 0 && ((1L << _la) & ((1L << PAR_D) | (1L << GATO) | (1L << IMRPIMIR) | (1L << OP_COMENTARIO) | (1L << ENTERO) | (1L << FLOAT) | (1L << CADENA) | (1L << BOOL) | (1L << CHAR) | (1L << PORCION) | (1L << GRAMO) | (1L << RECETA) | (1L << INGREDIENTE))) != 0) );
+			} while ( (((_la) & ~0x3f) == 0 && ((1L << _la) & ((1L << PAR_I) | (1L << GATO) | (1L << IMRPIMIR) | (1L << ENTERO) | (1L << FLOAT) | (1L << CADENA) | (1L << BOOL) | (1L << CHAR) | (1L << VERDADERO) | (1L << FALSO) | (1L << PORCION) | (1L << GRAMO) | (1L << RECETA) | (1L << INGREDIENTE))) != 0) );
 			}
 		}
 		catch (RecognitionException re) {
@@ -172,14 +220,15 @@ public class slapchopParser extends Parser {
 	}
 
 	public static class IngredienteContext extends ParserRuleContext {
+		public TerminalNode PUN_COM() { return getToken(slapchopParser.PUN_COM, 0); }
 		public AgregarContext agregar() {
 			return getRuleContext(AgregarContext.class,0);
 		}
+		public PonerContext poner() {
+			return getRuleContext(PonerContext.class,0);
+		}
 		public CalculoContext calculo() {
 			return getRuleContext(CalculoContext.class,0);
-		}
-		public LlevaContext lleva() {
-			return getRuleContext(LlevaContext.class,0);
 		}
 		public CompararContext comparar() {
 			return getRuleContext(CompararContext.class,0);
@@ -190,13 +239,15 @@ public class slapchopParser extends Parser {
 		public RecetarioContext recetario() {
 			return getRuleContext(RecetarioContext.class,0);
 		}
+		public IncrementoContext incremento() {
+			return getRuleContext(IncrementoContext.class,0);
+		}
+		public LlevaContext lleva() {
+			return getRuleContext(LlevaContext.class,0);
+		}
 		public TiempoContext tiempo() {
 			return getRuleContext(TiempoContext.class,0);
 		}
-		public ComentarioContext comentario() {
-			return getRuleContext(ComentarioContext.class,0);
-		}
-		public TerminalNode PUN_COM() { return getToken(slapchopParser.PUN_COM, 0); }
 		public IngredienteContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -218,115 +269,78 @@ public class slapchopParser extends Parser {
 
 	public final IngredienteContext ingrediente() throws RecognitionException {
 		IngredienteContext _localctx = new IngredienteContext(_ctx, getState());
-		enterRule(_localctx, 2, RULE_ingrediente);
-		int _la;
+		enterRule(_localctx, 4, RULE_ingrediente);
 		try {
-			enterOuterAlt(_localctx, 1);
-			{
-			setState(43);
+			setState(55);
 			_errHandler.sync(this);
-			switch ( getInterpreter().adaptivePredict(_input,1,_ctx) ) {
+			switch ( getInterpreter().adaptivePredict(_input,2,_ctx) ) {
 			case 1:
+				enterOuterAlt(_localctx, 1);
 				{
-				setState(35);
-				agregar();
+				setState(49);
+				_errHandler.sync(this);
+				switch ( getInterpreter().adaptivePredict(_input,1,_ctx) ) {
+				case 1:
+					{
+					setState(42);
+					agregar();
+					}
+					break;
+				case 2:
+					{
+					setState(43);
+					poner();
+					}
+					break;
+				case 3:
+					{
+					setState(44);
+					calculo();
+					}
+					break;
+				case 4:
+					{
+					setState(45);
+					comparar();
+					}
+					break;
+				case 5:
+					{
+					setState(46);
+					foto();
+					}
+					break;
+				case 6:
+					{
+					setState(47);
+					recetario();
+					}
+					break;
+				case 7:
+					{
+					setState(48);
+					incremento();
+					}
+					break;
+				}
+				setState(51);
+				match(PUN_COM);
 				}
 				break;
 			case 2:
+				enterOuterAlt(_localctx, 2);
 				{
-				setState(36);
-				calculo();
-				}
-				break;
-			case 3:
-				{
-				setState(37);
+				setState(53);
 				lleva();
 				}
 				break;
-			case 4:
+			case 3:
+				enterOuterAlt(_localctx, 3);
 				{
-				setState(38);
-				comparar();
-				}
-				break;
-			case 5:
-				{
-				setState(39);
-				foto();
-				}
-				break;
-			case 6:
-				{
-				setState(40);
-				recetario();
-				}
-				break;
-			case 7:
-				{
-				setState(41);
+				setState(54);
 				tiempo();
 				}
 				break;
-			case 8:
-				{
-				setState(42);
-				comentario();
-				}
-				break;
-			}
-			setState(46);
-			_errHandler.sync(this);
-			_la = _input.LA(1);
-			if (_la==PUN_COM) {
-				{
-				setState(45);
-				match(PUN_COM);
-				}
-			}
-
-			}
-		}
-		catch (RecognitionException re) {
-			_localctx.exception = re;
-			_errHandler.reportError(this, re);
-			_errHandler.recover(this, re);
-		}
-		finally {
-			exitRule();
-		}
-		return _localctx;
-	}
-
-	public static class ComentarioContext extends ParserRuleContext {
-		public TerminalNode OP_COMENTARIO() { return getToken(slapchopParser.OP_COMENTARIO, 0); }
-		public ComentarioContext(ParserRuleContext parent, int invokingState) {
-			super(parent, invokingState);
-		}
-		@Override public int getRuleIndex() { return RULE_comentario; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterComentario(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitComentario(this);
-		}
-		@Override
-		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof slapchopVisitor ) return ((slapchopVisitor<? extends T>)visitor).visitComentario(this);
-			else return visitor.visitChildren(this);
-		}
-	}
-
-	public final ComentarioContext comentario() throws RecognitionException {
-		ComentarioContext _localctx = new ComentarioContext(_ctx, getState());
-		enterRule(_localctx, 4, RULE_comentario);
-		try {
-			enterOuterAlt(_localctx, 1);
-			{
-			setState(48);
-			match(OP_COMENTARIO);
 			}
 		}
 		catch (RecognitionException re) {
@@ -341,7 +355,6 @@ public class slapchopParser extends Parser {
 	}
 
 	public static class CantidadContext extends ParserRuleContext {
-		public TerminalNode INGREDIENTE() { return getToken(slapchopParser.INGREDIENTE, 0); }
 		public TerminalNode ENTERO() { return getToken(slapchopParser.ENTERO, 0); }
 		public TerminalNode FLOAT() { return getToken(slapchopParser.FLOAT, 0); }
 		public TerminalNode BOOL() { return getToken(slapchopParser.BOOL, 0); }
@@ -373,26 +386,16 @@ public class slapchopParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(51);
-			_errHandler.sync(this);
+			setState(57);
 			_la = _input.LA(1);
-			if ((((_la) & ~0x3f) == 0 && ((1L << _la) & ((1L << ENTERO) | (1L << FLOAT) | (1L << CADENA) | (1L << BOOL) | (1L << CHAR))) != 0)) {
-				{
-				setState(50);
-				_la = _input.LA(1);
-				if ( !((((_la) & ~0x3f) == 0 && ((1L << _la) & ((1L << ENTERO) | (1L << FLOAT) | (1L << CADENA) | (1L << BOOL) | (1L << CHAR))) != 0)) ) {
-				_errHandler.recoverInline(this);
-				}
-				else {
-					if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-					_errHandler.reportMatch(this);
-					consume();
-				}
-				}
+			if ( !((((_la) & ~0x3f) == 0 && ((1L << _la) & ((1L << ENTERO) | (1L << FLOAT) | (1L << CADENA) | (1L << BOOL) | (1L << CHAR))) != 0)) ) {
+			_errHandler.recoverInline(this);
 			}
-
-			setState(53);
-			match(INGREDIENTE);
+			else {
+				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
+				_errHandler.reportMatch(this);
+				consume();
+			}
 			}
 		}
 		catch (RecognitionException re) {
@@ -410,7 +413,11 @@ public class slapchopParser extends Parser {
 		public CantidadContext cantidad() {
 			return getRuleContext(CantidadContext.class,0);
 		}
+		public TerminalNode INGREDIENTE() { return getToken(slapchopParser.INGREDIENTE, 0); }
 		public TerminalNode OP_ASIGNAR() { return getToken(slapchopParser.OP_ASIGNAR, 0); }
+		public CompararContext comparar() {
+			return getRuleContext(CompararContext.class,0);
+		}
 		public CalculoContext calculo() {
 			return getRuleContext(CalculoContext.class,0);
 		}
@@ -440,20 +447,103 @@ public class slapchopParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(55);
+			setState(59);
 			cantidad();
-			setState(58);
+			setState(60);
+			match(INGREDIENTE);
+			setState(66);
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			if (_la==OP_ASIGNAR) {
 				{
-				setState(56);
+				setState(61);
 				match(OP_ASIGNAR);
-				setState(57);
-				calculo();
+				setState(64);
+				_errHandler.sync(this);
+				switch ( getInterpreter().adaptivePredict(_input,3,_ctx) ) {
+				case 1:
+					{
+					setState(62);
+					comparar();
+					}
+					break;
+				case 2:
+					{
+					setState(63);
+					calculo();
+					}
+					break;
+				}
 				}
 			}
 
+			}
+		}
+		catch (RecognitionException re) {
+			_localctx.exception = re;
+			_errHandler.reportError(this, re);
+			_errHandler.recover(this, re);
+		}
+		finally {
+			exitRule();
+		}
+		return _localctx;
+	}
+
+	public static class PonerContext extends ParserRuleContext {
+		public TerminalNode INGREDIENTE() { return getToken(slapchopParser.INGREDIENTE, 0); }
+		public TerminalNode OP_ASIGNAR() { return getToken(slapchopParser.OP_ASIGNAR, 0); }
+		public CompararContext comparar() {
+			return getRuleContext(CompararContext.class,0);
+		}
+		public CalculoContext calculo() {
+			return getRuleContext(CalculoContext.class,0);
+		}
+		public PonerContext(ParserRuleContext parent, int invokingState) {
+			super(parent, invokingState);
+		}
+		@Override public int getRuleIndex() { return RULE_poner; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterPoner(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitPoner(this);
+		}
+		@Override
+		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
+			if ( visitor instanceof slapchopVisitor ) return ((slapchopVisitor<? extends T>)visitor).visitPoner(this);
+			else return visitor.visitChildren(this);
+		}
+	}
+
+	public final PonerContext poner() throws RecognitionException {
+		PonerContext _localctx = new PonerContext(_ctx, getState());
+		enterRule(_localctx, 10, RULE_poner);
+		try {
+			enterOuterAlt(_localctx, 1);
+			{
+			setState(68);
+			match(INGREDIENTE);
+			setState(69);
+			match(OP_ASIGNAR);
+			setState(72);
+			_errHandler.sync(this);
+			switch ( getInterpreter().adaptivePredict(_input,5,_ctx) ) {
+			case 1:
+				{
+				setState(70);
+				comparar();
+				}
+				break;
+			case 2:
+				{
+				setState(71);
+				calculo();
+				}
+				break;
+			}
 			}
 		}
 		catch (RecognitionException re) {
@@ -503,20 +593,20 @@ public class slapchopParser extends Parser {
 
 	public final CalculoContext calculo() throws RecognitionException {
 		CalculoContext _localctx = new CalculoContext(_ctx, getState());
-		enterRule(_localctx, 10, RULE_calculo);
+		enterRule(_localctx, 12, RULE_calculo);
 		int _la;
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(60);
+			setState(74);
 			alimento();
-			setState(65);
+			setState(79);
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			while (_la==OP_SUM || _la==OP_RES) {
 				{
 				{
-				setState(61);
+				setState(75);
 				_la = _input.LA(1);
 				if ( !(_la==OP_SUM || _la==OP_RES) ) {
 				_errHandler.recoverInline(this);
@@ -526,11 +616,11 @@ public class slapchopParser extends Parser {
 					_errHandler.reportMatch(this);
 					consume();
 				}
-				setState(62);
+				setState(76);
 				alimento();
 				}
 				}
-				setState(67);
+				setState(81);
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			}
@@ -583,20 +673,20 @@ public class slapchopParser extends Parser {
 
 	public final AlimentoContext alimento() throws RecognitionException {
 		AlimentoContext _localctx = new AlimentoContext(_ctx, getState());
-		enterRule(_localctx, 12, RULE_alimento);
+		enterRule(_localctx, 14, RULE_alimento);
 		int _la;
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(68);
+			setState(82);
 			racion();
-			setState(73);
+			setState(87);
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			while (_la==OP_MUL || _la==OP_DIV) {
 				{
 				{
-				setState(69);
+				setState(83);
 				_la = _input.LA(1);
 				if ( !(_la==OP_MUL || _la==OP_DIV) ) {
 				_errHandler.recoverInline(this);
@@ -606,11 +696,11 @@ public class slapchopParser extends Parser {
 					_errHandler.reportMatch(this);
 					consume();
 				}
-				setState(70);
+				setState(84);
 				racion();
 				}
 				}
-				setState(75);
+				setState(89);
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			}
@@ -663,20 +753,20 @@ public class slapchopParser extends Parser {
 
 	public final RacionContext racion() throws RecognitionException {
 		RacionContext _localctx = new RacionContext(_ctx, getState());
-		enterRule(_localctx, 14, RULE_racion);
+		enterRule(_localctx, 16, RULE_racion);
 		int _la;
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(76);
+			setState(90);
 			proporcion();
-			setState(81);
+			setState(95);
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			while (_la==OP_POTE || _la==OP_RAI) {
 				{
 				{
-				setState(77);
+				setState(91);
 				_la = _input.LA(1);
 				if ( !(_la==OP_POTE || _la==OP_RAI) ) {
 				_errHandler.recoverInline(this);
@@ -686,14 +776,120 @@ public class slapchopParser extends Parser {
 					_errHandler.reportMatch(this);
 					consume();
 				}
-				setState(78);
+				setState(92);
 				proporcion();
 				}
 				}
-				setState(83);
+				setState(97);
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			}
+			}
+		}
+		catch (RecognitionException re) {
+			_localctx.exception = re;
+			_errHandler.reportError(this, re);
+			_errHandler.recover(this, re);
+		}
+		finally {
+			exitRule();
+		}
+		return _localctx;
+	}
+
+	public static class ProporcionContext extends ParserRuleContext {
+		public TerminalNode INGREDIENTE() { return getToken(slapchopParser.INGREDIENTE, 0); }
+		public TerminalNode RECETA() { return getToken(slapchopParser.RECETA, 0); }
+		public TerminalNode PORCION() { return getToken(slapchopParser.PORCION, 0); }
+		public TerminalNode GRAMO() { return getToken(slapchopParser.GRAMO, 0); }
+		public TerminalNode VERDADERO() { return getToken(slapchopParser.VERDADERO, 0); }
+		public TerminalNode FALSO() { return getToken(slapchopParser.FALSO, 0); }
+		public TerminalNode PAR_I() { return getToken(slapchopParser.PAR_I, 0); }
+		public CalculoContext calculo() {
+			return getRuleContext(CalculoContext.class,0);
+		}
+		public TerminalNode PAR_D() { return getToken(slapchopParser.PAR_D, 0); }
+		public ProporcionContext(ParserRuleContext parent, int invokingState) {
+			super(parent, invokingState);
+		}
+		@Override public int getRuleIndex() { return RULE_proporcion; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterProporcion(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitProporcion(this);
+		}
+		@Override
+		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
+			if ( visitor instanceof slapchopVisitor ) return ((slapchopVisitor<? extends T>)visitor).visitProporcion(this);
+			else return visitor.visitChildren(this);
+		}
+	}
+
+	public final ProporcionContext proporcion() throws RecognitionException {
+		ProporcionContext _localctx = new ProporcionContext(_ctx, getState());
+		enterRule(_localctx, 18, RULE_proporcion);
+		try {
+			setState(108);
+			_errHandler.sync(this);
+			switch (_input.LA(1)) {
+			case INGREDIENTE:
+				enterOuterAlt(_localctx, 1);
+				{
+				setState(98);
+				match(INGREDIENTE);
+				}
+				break;
+			case RECETA:
+				enterOuterAlt(_localctx, 2);
+				{
+				setState(99);
+				match(RECETA);
+				}
+				break;
+			case PORCION:
+				enterOuterAlt(_localctx, 3);
+				{
+				setState(100);
+				match(PORCION);
+				}
+				break;
+			case GRAMO:
+				enterOuterAlt(_localctx, 4);
+				{
+				setState(101);
+				match(GRAMO);
+				}
+				break;
+			case VERDADERO:
+				enterOuterAlt(_localctx, 5);
+				{
+				setState(102);
+				match(VERDADERO);
+				}
+				break;
+			case FALSO:
+				enterOuterAlt(_localctx, 6);
+				{
+				setState(103);
+				match(FALSO);
+				}
+				break;
+			case PAR_I:
+				enterOuterAlt(_localctx, 7);
+				{
+				setState(104);
+				match(PAR_I);
+				setState(105);
+				calculo();
+				setState(106);
+				match(PAR_D);
+				}
+				break;
+			default:
+				throw new NoViableAltException(this);
 			}
 		}
 		catch (RecognitionException re) {
@@ -712,21 +908,20 @@ public class slapchopParser extends Parser {
 		public TerminalNode GATO(int i) {
 			return getToken(slapchopParser.GATO, i);
 		}
-		public TerminalNode INGREDIENTE() { return getToken(slapchopParser.INGREDIENTE, 0); }
-		public TerminalNode IF() { return getToken(slapchopParser.IF, 0); }
-		public EsContext es() {
-			return getRuleContext(EsContext.class,0);
+		public List<CompararContext> comparar() {
+			return getRuleContexts(CompararContext.class);
 		}
-		public ProporcionContext proporcion() {
-			return getRuleContext(ProporcionContext.class,0);
+		public CompararContext comparar(int i) {
+			return getRuleContext(CompararContext.class,i);
 		}
 		public List<TerminalNode> TERMINA() { return getTokens(slapchopParser.TERMINA); }
 		public TerminalNode TERMINA(int i) {
 			return getToken(slapchopParser.TERMINA, i);
 		}
-		public List<TerminalNode> LLA_D() { return getTokens(slapchopParser.LLA_D); }
-		public TerminalNode LLA_D(int i) {
-			return getToken(slapchopParser.LLA_D, i);
+		public TerminalNode IF() { return getToken(slapchopParser.IF, 0); }
+		public List<TerminalNode> LLA_I() { return getTokens(slapchopParser.LLA_I); }
+		public TerminalNode LLA_I(int i) {
+			return getToken(slapchopParser.LLA_I, i);
 		}
 		public List<CocinaContext> cocina() {
 			return getRuleContexts(CocinaContext.class);
@@ -734,15 +929,9 @@ public class slapchopParser extends Parser {
 		public CocinaContext cocina(int i) {
 			return getRuleContext(CocinaContext.class,i);
 		}
-		public List<TerminalNode> LLA_I() { return getTokens(slapchopParser.LLA_I); }
-		public TerminalNode LLA_I(int i) {
-			return getToken(slapchopParser.LLA_I, i);
-		}
-		public List<CompararContext> comparar() {
-			return getRuleContexts(CompararContext.class);
-		}
-		public CompararContext comparar(int i) {
-			return getRuleContext(CompararContext.class,i);
+		public List<TerminalNode> LLA_D() { return getTokens(slapchopParser.LLA_D); }
+		public TerminalNode LLA_D(int i) {
+			return getToken(slapchopParser.LLA_D, i);
 		}
 		public List<TerminalNode> ELSEIF() { return getTokens(slapchopParser.ELSEIF); }
 		public TerminalNode ELSEIF(int i) {
@@ -770,71 +959,67 @@ public class slapchopParser extends Parser {
 
 	public final LlevaContext lleva() throws RecognitionException {
 		LlevaContext _localctx = new LlevaContext(_ctx, getState());
-		enterRule(_localctx, 16, RULE_lleva);
+		enterRule(_localctx, 20, RULE_lleva);
 		int _la;
 		try {
 			int _alt;
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(84);
+			setState(110);
 			match(GATO);
-			setState(85);
-			match(INGREDIENTE);
-			setState(86);
-			match(IF);
-			setState(87);
-			es();
-			setState(88);
-			proporcion();
-			setState(89);
+			setState(111);
+			comparar();
+			setState(112);
 			match(TERMINA);
-			setState(90);
-			match(LLA_D);
-			setState(91);
-			cocina();
-			setState(92);
+			setState(113);
+			match(IF);
+			setState(114);
 			match(LLA_I);
-			setState(103);
+			setState(115);
+			cocina();
+			setState(116);
+			match(LLA_D);
+			setState(127);
 			_errHandler.sync(this);
-			_alt = getInterpreter().adaptivePredict(_input,8,_ctx);
+			_alt = getInterpreter().adaptivePredict(_input,10,_ctx);
 			while ( _alt!=2 && _alt!=org.antlr.v4.runtime.atn.ATN.INVALID_ALT_NUMBER ) {
 				if ( _alt==1 ) {
 					{
 					{
-					setState(93);
+					setState(117);
 					match(GATO);
-					setState(94);
+					setState(118);
 					comparar();
-					setState(95);
+					setState(119);
 					match(TERMINA);
-					setState(96);
+					setState(120);
 					match(ELSEIF);
-					setState(97);
-					match(LLA_D);
-					setState(98);
-					cocina();
-					setState(99);
+					setState(121);
 					match(LLA_I);
+					setState(122);
+					cocina();
+					setState(123);
+					match(LLA_D);
 					}
 					} 
 				}
-				setState(105);
+				setState(129);
 				_errHandler.sync(this);
-				_alt = getInterpreter().adaptivePredict(_input,8,_ctx);
+				_alt = getInterpreter().adaptivePredict(_input,10,_ctx);
 			}
-			setState(111);
+			setState(135);
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			if (_la==ELSE) {
 				{
-				setState(106);
+				setState(130);
 				match(ELSE);
-				setState(107);
-				match(LLA_D);
-				setState(108);
-				cocina();
-				setState(109);
+				setState(131);
 				match(LLA_I);
+				setState(132);
+				cocina();
+				setState(133);
+				match(LLA_D);
 				}
 			}
 
@@ -852,127 +1037,181 @@ public class slapchopParser extends Parser {
 	}
 
 	public static class TiempoContext extends ParserRuleContext {
-		public List<TerminalNode> GATO() { return getTokens(slapchopParser.GATO); }
-		public TerminalNode GATO(int i) {
-			return getToken(slapchopParser.GATO, i);
+		public TiempoContext(ParserRuleContext parent, int invokingState) {
+			super(parent, invokingState);
 		}
+		@Override public int getRuleIndex() { return RULE_tiempo; }
+	 
+		public TiempoContext() { }
+		public void copyFrom(TiempoContext ctx) {
+			super.copyFrom(ctx);
+		}
+	}
+	public static class CicloWhileContext extends TiempoContext {
+		public TerminalNode GATO() { return getToken(slapchopParser.GATO, 0); }
 		public CompararContext comparar() {
 			return getRuleContext(CompararContext.class,0);
 		}
 		public TerminalNode WHILE() { return getToken(slapchopParser.WHILE, 0); }
 		public TerminalNode TERMINA() { return getToken(slapchopParser.TERMINA, 0); }
-		public TerminalNode LLA_D() { return getToken(slapchopParser.LLA_D, 0); }
+		public TerminalNode LLA_I() { return getToken(slapchopParser.LLA_I, 0); }
 		public CocinaContext cocina() {
 			return getRuleContext(CocinaContext.class,0);
 		}
-		public TerminalNode LLA_I() { return getToken(slapchopParser.LLA_I, 0); }
+		public TerminalNode LLA_D() { return getToken(slapchopParser.LLA_D, 0); }
+		public CicloWhileContext(TiempoContext ctx) { copyFrom(ctx); }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterCicloWhile(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitCicloWhile(this);
+		}
+		@Override
+		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
+			if ( visitor instanceof slapchopVisitor ) return ((slapchopVisitor<? extends T>)visitor).visitCicloWhile(this);
+			else return visitor.visitChildren(this);
+		}
+	}
+	public static class CicloForContext extends TiempoContext {
+		public TerminalNode GATO() { return getToken(slapchopParser.GATO, 0); }
+		public AgregarContext agregar() {
+			return getRuleContext(AgregarContext.class,0);
+		}
 		public List<TerminalNode> PUN_COM() { return getTokens(slapchopParser.PUN_COM); }
 		public TerminalNode PUN_COM(int i) {
 			return getToken(slapchopParser.PUN_COM, i);
 		}
+		public CompararContext comparar() {
+			return getRuleContext(CompararContext.class,0);
+		}
+		public IncrementoContext incremento() {
+			return getRuleContext(IncrementoContext.class,0);
+		}
 		public TerminalNode FOR() { return getToken(slapchopParser.FOR, 0); }
-		public List<AgregarContext> agregar() {
-			return getRuleContexts(AgregarContext.class);
+		public TerminalNode TERMINA() { return getToken(slapchopParser.TERMINA, 0); }
+		public TerminalNode LLA_I() { return getToken(slapchopParser.LLA_I, 0); }
+		public CocinaContext cocina() {
+			return getRuleContext(CocinaContext.class,0);
 		}
-		public AgregarContext agregar(int i) {
-			return getRuleContext(AgregarContext.class,i);
-		}
-		public TerminalNode INGREDIENTE() { return getToken(slapchopParser.INGREDIENTE, 0); }
-		public TerminalNode INCREMENTO() { return getToken(slapchopParser.INCREMENTO, 0); }
-		public TiempoContext(ParserRuleContext parent, int invokingState) {
-			super(parent, invokingState);
-		}
-		@Override public int getRuleIndex() { return RULE_tiempo; }
+		public TerminalNode LLA_D() { return getToken(slapchopParser.LLA_D, 0); }
+		public CicloForContext(TiempoContext ctx) { copyFrom(ctx); }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterTiempo(this);
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterCicloFor(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitTiempo(this);
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitCicloFor(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof slapchopVisitor ) return ((slapchopVisitor<? extends T>)visitor).visitTiempo(this);
+			if ( visitor instanceof slapchopVisitor ) return ((slapchopVisitor<? extends T>)visitor).visitCicloFor(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
 	public final TiempoContext tiempo() throws RecognitionException {
 		TiempoContext _localctx = new TiempoContext(_ctx, getState());
-		enterRule(_localctx, 18, RULE_tiempo);
+		enterRule(_localctx, 22, RULE_tiempo);
 		try {
-			setState(138);
+			setState(157);
 			_errHandler.sync(this);
-			switch ( getInterpreter().adaptivePredict(_input,11,_ctx) ) {
+			switch ( getInterpreter().adaptivePredict(_input,12,_ctx) ) {
 			case 1:
+				_localctx = new CicloWhileContext(_localctx);
 				enterOuterAlt(_localctx, 1);
 				{
-				{
-				setState(113);
+				setState(137);
 				match(GATO);
-				setState(114);
+				setState(138);
 				comparar();
-				setState(115);
+				setState(139);
 				match(WHILE);
-				setState(116);
+				setState(140);
 				match(TERMINA);
-				setState(117);
-				match(LLA_D);
-				setState(118);
-				cocina();
-				setState(119);
+				setState(141);
 				match(LLA_I);
-				}
+				setState(142);
+				cocina();
+				setState(143);
+				match(LLA_D);
 				}
 				break;
 			case 2:
+				_localctx = new CicloForContext(_localctx);
 				enterOuterAlt(_localctx, 2);
 				{
-				{
-				setState(121);
+				setState(145);
 				match(GATO);
-				setState(125);
-				_errHandler.sync(this);
-				switch ( getInterpreter().adaptivePredict(_input,10,_ctx) ) {
-				case 1:
-					{
-					setState(122);
-					agregar();
-					}
-					break;
-				case 2:
-					{
-					setState(123);
-					match(INGREDIENTE);
-					setState(124);
-					match(INCREMENTO);
-					}
-					break;
-				}
-				setState(127);
-				match(PUN_COM);
-				setState(128);
-				match(FOR);
-				setState(129);
-				match(GATO);
-				setState(130);
+				setState(146);
 				agregar();
-				setState(131);
+				setState(147);
 				match(PUN_COM);
-				setState(132);
+				setState(148);
 				comparar();
-				setState(133);
+				setState(149);
+				match(PUN_COM);
+				setState(150);
+				incremento();
+				setState(151);
+				match(FOR);
+				setState(152);
 				match(TERMINA);
-				setState(134);
-				match(LLA_D);
-				setState(135);
-				cocina();
-				setState(136);
+				setState(153);
 				match(LLA_I);
-				}
+				setState(154);
+				cocina();
+				setState(155);
+				match(LLA_D);
 				}
 				break;
+			}
+		}
+		catch (RecognitionException re) {
+			_localctx.exception = re;
+			_errHandler.reportError(this, re);
+			_errHandler.recover(this, re);
+		}
+		finally {
+			exitRule();
+		}
+		return _localctx;
+	}
+
+	public static class IncrementoContext extends ParserRuleContext {
+		public TerminalNode INGREDIENTE() { return getToken(slapchopParser.INGREDIENTE, 0); }
+		public TerminalNode INCREMENTO() { return getToken(slapchopParser.INCREMENTO, 0); }
+		public IncrementoContext(ParserRuleContext parent, int invokingState) {
+			super(parent, invokingState);
+		}
+		@Override public int getRuleIndex() { return RULE_incremento; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterIncremento(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitIncremento(this);
+		}
+		@Override
+		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
+			if ( visitor instanceof slapchopVisitor ) return ((slapchopVisitor<? extends T>)visitor).visitIncremento(this);
+			else return visitor.visitChildren(this);
+		}
+	}
+
+	public final IncrementoContext incremento() throws RecognitionException {
+		IncrementoContext _localctx = new IncrementoContext(_ctx, getState());
+		enterRule(_localctx, 24, RULE_incremento);
+		try {
+			enterOuterAlt(_localctx, 1);
+			{
+			setState(159);
+			match(INGREDIENTE);
+			setState(160);
+			match(INCREMENTO);
 			}
 		}
 		catch (RecognitionException re) {
@@ -1017,15 +1256,15 @@ public class slapchopParser extends Parser {
 
 	public final CompararContext comparar() throws RecognitionException {
 		CompararContext _localctx = new CompararContext(_ctx, getState());
-		enterRule(_localctx, 20, RULE_comparar);
+		enterRule(_localctx, 26, RULE_comparar);
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(140);
+			setState(162);
 			proporcion();
-			setState(141);
+			setState(163);
 			es();
-			setState(142);
+			setState(164);
 			proporcion();
 			}
 		}
@@ -1068,12 +1307,12 @@ public class slapchopParser extends Parser {
 
 	public final EsContext es() throws RecognitionException {
 		EsContext _localctx = new EsContext(_ctx, getState());
-		enterRule(_localctx, 22, RULE_es);
+		enterRule(_localctx, 28, RULE_es);
 		int _la;
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(144);
+			setState(166);
 			_la = _input.LA(1);
 			if ( !((((_la) & ~0x3f) == 0 && ((1L << _la) & ((1L << OP_MAYA) | (1L << OP_MENA) | (1L << OP_IGUAL) | (1L << OP_MAYA_IGUAL) | (1L << OP_MENA_IGUAL) | (1L << OP_DIFERENTE))) != 0)) ) {
 			_errHandler.recoverInline(this);
@@ -1102,7 +1341,6 @@ public class slapchopParser extends Parser {
 		public CalculoContext calculo() {
 			return getRuleContext(CalculoContext.class,0);
 		}
-		public TerminalNode PUN_COM() { return getToken(slapchopParser.PUN_COM, 0); }
 		public FotoContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -1124,18 +1362,16 @@ public class slapchopParser extends Parser {
 
 	public final FotoContext foto() throws RecognitionException {
 		FotoContext _localctx = new FotoContext(_ctx, getState());
-		enterRule(_localctx, 24, RULE_foto);
+		enterRule(_localctx, 30, RULE_foto);
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(146);
+			setState(168);
 			match(IMRPIMIR);
-			setState(147);
+			setState(169);
 			match(SERVIR);
-			setState(148);
+			setState(170);
 			calculo();
-			setState(149);
-			match(PUN_COM);
 			}
 		}
 		catch (RecognitionException re) {
@@ -1153,9 +1389,8 @@ public class slapchopParser extends Parser {
 		public TerminalNode INGREDIENTE() { return getToken(slapchopParser.INGREDIENTE, 0); }
 		public TerminalNode RECETARIO() { return getToken(slapchopParser.RECETARIO, 0); }
 		public TerminalNode LEER() { return getToken(slapchopParser.LEER, 0); }
-		public TerminalNode PAR_D() { return getToken(slapchopParser.PAR_D, 0); }
 		public TerminalNode PAR_I() { return getToken(slapchopParser.PAR_I, 0); }
-		public TerminalNode PUN_COM() { return getToken(slapchopParser.PUN_COM, 0); }
+		public TerminalNode PAR_D() { return getToken(slapchopParser.PAR_D, 0); }
 		public RecetarioContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -1177,112 +1412,20 @@ public class slapchopParser extends Parser {
 
 	public final RecetarioContext recetario() throws RecognitionException {
 		RecetarioContext _localctx = new RecetarioContext(_ctx, getState());
-		enterRule(_localctx, 26, RULE_recetario);
+		enterRule(_localctx, 32, RULE_recetario);
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(151);
+			setState(172);
 			match(INGREDIENTE);
-			setState(152);
+			setState(173);
 			match(RECETARIO);
-			setState(153);
+			setState(174);
 			match(LEER);
-			setState(154);
-			match(PAR_D);
-			setState(155);
+			setState(175);
 			match(PAR_I);
-			setState(156);
-			match(PUN_COM);
-			}
-		}
-		catch (RecognitionException re) {
-			_localctx.exception = re;
-			_errHandler.reportError(this, re);
-			_errHandler.recover(this, re);
-		}
-		finally {
-			exitRule();
-		}
-		return _localctx;
-	}
-
-	public static class ProporcionContext extends ParserRuleContext {
-		public TerminalNode INGREDIENTE() { return getToken(slapchopParser.INGREDIENTE, 0); }
-		public TerminalNode RECETA() { return getToken(slapchopParser.RECETA, 0); }
-		public TerminalNode PORCION() { return getToken(slapchopParser.PORCION, 0); }
-		public TerminalNode GRAMO() { return getToken(slapchopParser.GRAMO, 0); }
-		public TerminalNode PAR_D() { return getToken(slapchopParser.PAR_D, 0); }
-		public CalculoContext calculo() {
-			return getRuleContext(CalculoContext.class,0);
-		}
-		public TerminalNode PAR_I() { return getToken(slapchopParser.PAR_I, 0); }
-		public ProporcionContext(ParserRuleContext parent, int invokingState) {
-			super(parent, invokingState);
-		}
-		@Override public int getRuleIndex() { return RULE_proporcion; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).enterProporcion(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof slapchopListener ) ((slapchopListener)listener).exitProporcion(this);
-		}
-		@Override
-		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof slapchopVisitor ) return ((slapchopVisitor<? extends T>)visitor).visitProporcion(this);
-			else return visitor.visitChildren(this);
-		}
-	}
-
-	public final ProporcionContext proporcion() throws RecognitionException {
-		ProporcionContext _localctx = new ProporcionContext(_ctx, getState());
-		enterRule(_localctx, 28, RULE_proporcion);
-		try {
-			setState(166);
-			_errHandler.sync(this);
-			switch (_input.LA(1)) {
-			case INGREDIENTE:
-				enterOuterAlt(_localctx, 1);
-				{
-				setState(158);
-				match(INGREDIENTE);
-				}
-				break;
-			case RECETA:
-				enterOuterAlt(_localctx, 2);
-				{
-				setState(159);
-				match(RECETA);
-				}
-				break;
-			case PORCION:
-				enterOuterAlt(_localctx, 3);
-				{
-				setState(160);
-				match(PORCION);
-				}
-				break;
-			case GRAMO:
-				enterOuterAlt(_localctx, 4);
-				{
-				setState(161);
-				match(GRAMO);
-				}
-				break;
-			case PAR_D:
-				enterOuterAlt(_localctx, 5);
-				{
-				setState(162);
-				match(PAR_D);
-				setState(163);
-				calculo();
-				setState(164);
-				match(PAR_I);
-				}
-				break;
-			default:
-				throw new NoViableAltException(this);
+			setState(176);
+			match(PAR_D);
 			}
 		}
 		catch (RecognitionException re) {
@@ -1297,54 +1440,57 @@ public class slapchopParser extends Parser {
 	}
 
 	public static final String _serializedATN =
-		"\3\u608b\ua72a\u8133\ub9ed\u417c\u3be7\u7786\u5964\3\60\u00ab\4\2\t\2"+
+		"\3\u608b\ua72a\u8133\ub9ed\u417c\u3be7\u7786\u5964\3\60\u00b5\4\2\t\2"+
 		"\4\3\t\3\4\4\t\4\4\5\t\5\4\6\t\6\4\7\t\7\4\b\t\b\4\t\t\t\4\n\t\n\4\13"+
-		"\t\13\4\f\t\f\4\r\t\r\4\16\t\16\4\17\t\17\4\20\t\20\3\2\6\2\"\n\2\r\2"+
-		"\16\2#\3\3\3\3\3\3\3\3\3\3\3\3\3\3\3\3\5\3.\n\3\3\3\5\3\61\n\3\3\4\3\4"+
-		"\3\5\5\5\66\n\5\3\5\3\5\3\6\3\6\3\6\5\6=\n\6\3\7\3\7\3\7\7\7B\n\7\f\7"+
-		"\16\7E\13\7\3\b\3\b\3\b\7\bJ\n\b\f\b\16\bM\13\b\3\t\3\t\3\t\7\tR\n\t\f"+
-		"\t\16\tU\13\t\3\n\3\n\3\n\3\n\3\n\3\n\3\n\3\n\3\n\3\n\3\n\3\n\3\n\3\n"+
-		"\3\n\3\n\3\n\7\nh\n\n\f\n\16\nk\13\n\3\n\3\n\3\n\3\n\3\n\5\nr\n\n\3\13"+
-		"\3\13\3\13\3\13\3\13\3\13\3\13\3\13\3\13\3\13\3\13\3\13\5\13\u0080\n\13"+
-		"\3\13\3\13\3\13\3\13\3\13\3\13\3\13\3\13\3\13\3\13\3\13\5\13\u008d\n\13"+
-		"\3\f\3\f\3\f\3\f\3\r\3\r\3\16\3\16\3\16\3\16\3\16\3\17\3\17\3\17\3\17"+
-		"\3\17\3\17\3\17\3\20\3\20\3\20\3\20\3\20\3\20\3\20\3\20\5\20\u00a9\n\20"+
-		"\3\20\2\2\21\2\4\6\b\n\f\16\20\22\24\26\30\32\34\36\2\7\3\2%)\3\2\3\4"+
-		"\3\2\5\6\3\2\7\b\4\2\36\37!$\2\u00b1\2!\3\2\2\2\4-\3\2\2\2\6\62\3\2\2"+
-		"\2\b\65\3\2\2\2\n9\3\2\2\2\f>\3\2\2\2\16F\3\2\2\2\20N\3\2\2\2\22V\3\2"+
-		"\2\2\24\u008c\3\2\2\2\26\u008e\3\2\2\2\30\u0092\3\2\2\2\32\u0094\3\2\2"+
-		"\2\34\u0099\3\2\2\2\36\u00a8\3\2\2\2 \"\5\4\3\2! \3\2\2\2\"#\3\2\2\2#"+
-		"!\3\2\2\2#$\3\2\2\2$\3\3\2\2\2%.\5\n\6\2&.\5\f\7\2\'.\5\22\n\2(.\5\26"+
-		"\f\2).\5\32\16\2*.\5\34\17\2+.\5\24\13\2,.\5\6\4\2-%\3\2\2\2-&\3\2\2\2"+
-		"-\'\3\2\2\2-(\3\2\2\2-)\3\2\2\2-*\3\2\2\2-+\3\2\2\2-,\3\2\2\2.\60\3\2"+
-		"\2\2/\61\7\r\2\2\60/\3\2\2\2\60\61\3\2\2\2\61\5\3\2\2\2\62\63\7\35\2\2"+
-		"\63\7\3\2\2\2\64\66\t\2\2\2\65\64\3\2\2\2\65\66\3\2\2\2\66\67\3\2\2\2"+
-		"\678\7/\2\28\t\3\2\2\29<\5\b\5\2:;\7 \2\2;=\5\f\7\2<:\3\2\2\2<=\3\2\2"+
-		"\2=\13\3\2\2\2>C\5\16\b\2?@\t\3\2\2@B\5\16\b\2A?\3\2\2\2BE\3\2\2\2CA\3"+
-		"\2\2\2CD\3\2\2\2D\r\3\2\2\2EC\3\2\2\2FK\5\20\t\2GH\t\4\2\2HJ\5\20\t\2"+
-		"IG\3\2\2\2JM\3\2\2\2KI\3\2\2\2KL\3\2\2\2L\17\3\2\2\2MK\3\2\2\2NS\5\36"+
-		"\20\2OP\t\5\2\2PR\5\36\20\2QO\3\2\2\2RU\3\2\2\2SQ\3\2\2\2ST\3\2\2\2T\21"+
-		"\3\2\2\2US\3\2\2\2VW\7\16\2\2WX\7/\2\2XY\7\23\2\2YZ\5\30\r\2Z[\5\36\20"+
-		"\2[\\\7\17\2\2\\]\7\13\2\2]^\5\2\2\2^i\7\f\2\2_`\7\16\2\2`a\5\26\f\2a"+
-		"b\7\17\2\2bc\7\24\2\2cd\7\13\2\2de\5\2\2\2ef\7\f\2\2fh\3\2\2\2g_\3\2\2"+
-		"\2hk\3\2\2\2ig\3\2\2\2ij\3\2\2\2jq\3\2\2\2ki\3\2\2\2lm\7\25\2\2mn\7\13"+
-		"\2\2no\5\2\2\2op\7\f\2\2pr\3\2\2\2ql\3\2\2\2qr\3\2\2\2r\23\3\2\2\2st\7"+
-		"\16\2\2tu\5\26\f\2uv\7\26\2\2vw\7\17\2\2wx\7\13\2\2xy\5\2\2\2yz\7\f\2"+
-		"\2z\u008d\3\2\2\2{\177\7\16\2\2|\u0080\5\n\6\2}~\7/\2\2~\u0080\7\22\2"+
-		"\2\177|\3\2\2\2\177}\3\2\2\2\u0080\u0081\3\2\2\2\u0081\u0082\7\r\2\2\u0082"+
-		"\u0083\7\27\2\2\u0083\u0084\7\16\2\2\u0084\u0085\5\n\6\2\u0085\u0086\7"+
-		"\r\2\2\u0086\u0087\5\26\f\2\u0087\u0088\7\17\2\2\u0088\u0089\7\13\2\2"+
-		"\u0089\u008a\5\2\2\2\u008a\u008b\7\f\2\2\u008b\u008d\3\2\2\2\u008cs\3"+
-		"\2\2\2\u008c{\3\2\2\2\u008d\25\3\2\2\2\u008e\u008f\5\36\20\2\u008f\u0090"+
-		"\5\30\r\2\u0090\u0091\5\36\20\2\u0091\27\3\2\2\2\u0092\u0093\t\6\2\2\u0093"+
-		"\31\3\2\2\2\u0094\u0095\7\33\2\2\u0095\u0096\7\20\2\2\u0096\u0097\5\f"+
-		"\7\2\u0097\u0098\7\r\2\2\u0098\33\3\2\2\2\u0099\u009a\7/\2\2\u009a\u009b"+
-		"\7\21\2\2\u009b\u009c\7\34\2\2\u009c\u009d\7\t\2\2\u009d\u009e\7\n\2\2"+
-		"\u009e\u009f\7\r\2\2\u009f\35\3\2\2\2\u00a0\u00a9\7/\2\2\u00a1\u00a9\7"+
-		",\2\2\u00a2\u00a9\7*\2\2\u00a3\u00a9\7+\2\2\u00a4\u00a5\7\t\2\2\u00a5"+
-		"\u00a6\5\f\7\2\u00a6\u00a7\7\n\2\2\u00a7\u00a9\3\2\2\2\u00a8\u00a0\3\2"+
-		"\2\2\u00a8\u00a1\3\2\2\2\u00a8\u00a2\3\2\2\2\u00a8\u00a3\3\2\2\2\u00a8"+
-		"\u00a4\3\2\2\2\u00a9\37\3\2\2\2\17#-\60\65<CKSiq\177\u008c\u00a8";
+		"\t\13\4\f\t\f\4\r\t\r\4\16\t\16\4\17\t\17\4\20\t\20\4\21\t\21\4\22\t\22"+
+		"\3\2\3\2\3\2\3\3\6\3)\n\3\r\3\16\3*\3\4\3\4\3\4\3\4\3\4\3\4\3\4\5\4\64"+
+		"\n\4\3\4\3\4\3\4\3\4\5\4:\n\4\3\5\3\5\3\6\3\6\3\6\3\6\3\6\5\6C\n\6\5\6"+
+		"E\n\6\3\7\3\7\3\7\3\7\5\7K\n\7\3\b\3\b\3\b\7\bP\n\b\f\b\16\bS\13\b\3\t"+
+		"\3\t\3\t\7\tX\n\t\f\t\16\t[\13\t\3\n\3\n\3\n\7\n`\n\n\f\n\16\nc\13\n\3"+
+		"\13\3\13\3\13\3\13\3\13\3\13\3\13\3\13\3\13\3\13\5\13o\n\13\3\f\3\f\3"+
+		"\f\3\f\3\f\3\f\3\f\3\f\3\f\3\f\3\f\3\f\3\f\3\f\3\f\7\f\u0080\n\f\f\f\16"+
+		"\f\u0083\13\f\3\f\3\f\3\f\3\f\3\f\5\f\u008a\n\f\3\r\3\r\3\r\3\r\3\r\3"+
+		"\r\3\r\3\r\3\r\3\r\3\r\3\r\3\r\3\r\3\r\3\r\3\r\3\r\3\r\3\r\5\r\u00a0\n"+
+		"\r\3\16\3\16\3\16\3\17\3\17\3\17\3\17\3\20\3\20\3\21\3\21\3\21\3\21\3"+
+		"\22\3\22\3\22\3\22\3\22\3\22\3\22\2\2\23\2\4\6\b\n\f\16\20\22\24\26\30"+
+		"\32\34\36 \"\2\7\3\2$(\3\2\3\4\3\2\5\6\3\2\7\b\4\2\35\36 #\2\u00bb\2$"+
+		"\3\2\2\2\4(\3\2\2\2\69\3\2\2\2\b;\3\2\2\2\n=\3\2\2\2\fF\3\2\2\2\16L\3"+
+		"\2\2\2\20T\3\2\2\2\22\\\3\2\2\2\24n\3\2\2\2\26p\3\2\2\2\30\u009f\3\2\2"+
+		"\2\32\u00a1\3\2\2\2\34\u00a4\3\2\2\2\36\u00a8\3\2\2\2 \u00aa\3\2\2\2\""+
+		"\u00ae\3\2\2\2$%\5\4\3\2%&\7\2\2\3&\3\3\2\2\2\')\5\6\4\2(\'\3\2\2\2)*"+
+		"\3\2\2\2*(\3\2\2\2*+\3\2\2\2+\5\3\2\2\2,\64\5\n\6\2-\64\5\f\7\2.\64\5"+
+		"\16\b\2/\64\5\34\17\2\60\64\5 \21\2\61\64\5\"\22\2\62\64\5\32\16\2\63"+
+		",\3\2\2\2\63-\3\2\2\2\63.\3\2\2\2\63/\3\2\2\2\63\60\3\2\2\2\63\61\3\2"+
+		"\2\2\63\62\3\2\2\2\64\65\3\2\2\2\65\66\7\r\2\2\66:\3\2\2\2\67:\5\26\f"+
+		"\28:\5\30\r\29\63\3\2\2\29\67\3\2\2\298\3\2\2\2:\7\3\2\2\2;<\t\2\2\2<"+
+		"\t\3\2\2\2=>\5\b\5\2>D\7.\2\2?B\7\37\2\2@C\5\34\17\2AC\5\16\b\2B@\3\2"+
+		"\2\2BA\3\2\2\2CE\3\2\2\2D?\3\2\2\2DE\3\2\2\2E\13\3\2\2\2FG\7.\2\2GJ\7"+
+		"\37\2\2HK\5\34\17\2IK\5\16\b\2JH\3\2\2\2JI\3\2\2\2K\r\3\2\2\2LQ\5\20\t"+
+		"\2MN\t\3\2\2NP\5\20\t\2OM\3\2\2\2PS\3\2\2\2QO\3\2\2\2QR\3\2\2\2R\17\3"+
+		"\2\2\2SQ\3\2\2\2TY\5\22\n\2UV\t\4\2\2VX\5\22\n\2WU\3\2\2\2X[\3\2\2\2Y"+
+		"W\3\2\2\2YZ\3\2\2\2Z\21\3\2\2\2[Y\3\2\2\2\\a\5\24\13\2]^\t\5\2\2^`\5\24"+
+		"\13\2_]\3\2\2\2`c\3\2\2\2a_\3\2\2\2ab\3\2\2\2b\23\3\2\2\2ca\3\2\2\2do"+
+		"\7.\2\2eo\7-\2\2fo\7+\2\2go\7,\2\2ho\7)\2\2io\7*\2\2jk\7\t\2\2kl\5\16"+
+		"\b\2lm\7\n\2\2mo\3\2\2\2nd\3\2\2\2ne\3\2\2\2nf\3\2\2\2ng\3\2\2\2nh\3\2"+
+		"\2\2ni\3\2\2\2nj\3\2\2\2o\25\3\2\2\2pq\7\16\2\2qr\5\34\17\2rs\7\17\2\2"+
+		"st\7\23\2\2tu\7\13\2\2uv\5\4\3\2v\u0081\7\f\2\2wx\7\16\2\2xy\5\34\17\2"+
+		"yz\7\17\2\2z{\7\24\2\2{|\7\13\2\2|}\5\4\3\2}~\7\f\2\2~\u0080\3\2\2\2\177"+
+		"w\3\2\2\2\u0080\u0083\3\2\2\2\u0081\177\3\2\2\2\u0081\u0082\3\2\2\2\u0082"+
+		"\u0089\3\2\2\2\u0083\u0081\3\2\2\2\u0084\u0085\7\25\2\2\u0085\u0086\7"+
+		"\13\2\2\u0086\u0087\5\4\3\2\u0087\u0088\7\f\2\2\u0088\u008a\3\2\2\2\u0089"+
+		"\u0084\3\2\2\2\u0089\u008a\3\2\2\2\u008a\27\3\2\2\2\u008b\u008c\7\16\2"+
+		"\2\u008c\u008d\5\34\17\2\u008d\u008e\7\26\2\2\u008e\u008f\7\17\2\2\u008f"+
+		"\u0090\7\13\2\2\u0090\u0091\5\4\3\2\u0091\u0092\7\f\2\2\u0092\u00a0\3"+
+		"\2\2\2\u0093\u0094\7\16\2\2\u0094\u0095\5\n\6\2\u0095\u0096\7\r\2\2\u0096"+
+		"\u0097\5\34\17\2\u0097\u0098\7\r\2\2\u0098\u0099\5\32\16\2\u0099\u009a"+
+		"\7\27\2\2\u009a\u009b\7\17\2\2\u009b\u009c\7\13\2\2\u009c\u009d\5\4\3"+
+		"\2\u009d\u009e\7\f\2\2\u009e\u00a0\3\2\2\2\u009f\u008b\3\2\2\2\u009f\u0093"+
+		"\3\2\2\2\u00a0\31\3\2\2\2\u00a1\u00a2\7.\2\2\u00a2\u00a3\7\22\2\2\u00a3"+
+		"\33\3\2\2\2\u00a4\u00a5\5\24\13\2\u00a5\u00a6\5\36\20\2\u00a6\u00a7\5"+
+		"\24\13\2\u00a7\35\3\2\2\2\u00a8\u00a9\t\6\2\2\u00a9\37\3\2\2\2\u00aa\u00ab"+
+		"\7\33\2\2\u00ab\u00ac\7\20\2\2\u00ac\u00ad\5\16\b\2\u00ad!\3\2\2\2\u00ae"+
+		"\u00af\7.\2\2\u00af\u00b0\7\21\2\2\u00b0\u00b1\7\34\2\2\u00b1\u00b2\7"+
+		"\t\2\2\u00b2\u00b3\7\n\2\2\u00b3#\3\2\2\2\17*\639BDJQYan\u0081\u0089\u009f";
 	public static final ATN _ATN =
 		new ATNDeserializer().deserialize(_serializedATN.toCharArray());
 	static {

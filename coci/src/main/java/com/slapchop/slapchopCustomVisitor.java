@@ -1,22 +1,41 @@
-
 package com.slapchop;
 
 import java.util.HashMap;
+import java.util.Scanner;
 
 import com.slapchop.slapchopParser.AgregarContext;
-import com.slapchop.slapchopParser.CantidadContext;
+import com.slapchop.slapchopParser.AlimentoContext;
+import com.slapchop.slapchopParser.CalculoContext;
+import com.slapchop.slapchopParser.CicloForContext;
+import com.slapchop.slapchopParser.CicloWhileContext;
 import com.slapchop.slapchopParser.CocinaContext;
+import com.slapchop.slapchopParser.CompararContext;
+import com.slapchop.slapchopParser.FotoContext;
+import com.slapchop.slapchopParser.IncrementoContext;
 import com.slapchop.slapchopParser.IngredienteContext;
+import com.slapchop.slapchopParser.LlevaContext;
+import com.slapchop.slapchopParser.PonerContext;
+import com.slapchop.slapchopParser.ProgramaContext;
+import com.slapchop.slapchopParser.ProporcionContext;
+import com.slapchop.slapchopParser.RacionContext;
+import com.slapchop.slapchopParser.RecetarioContext;
 
-public class slapchopCustomVisitor extends slapchopBaseVisitor<Object> {
+public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
 
     public final HashMap<String, Integer> variables = new HashMap<>();
     public final HashMap<String, String> tipos = new HashMap<>();
 
+    private final Scanner entrada = new Scanner(System.in);
+
     @Override
-    public Object visitCocina(CocinaContext ctx) {
+    public Integer visitPrograma(ProgramaContext ctx) {
+        return visit(ctx.cocina());
+    }
+
+    @Override
+    public Integer visitCocina(CocinaContext ctx) {
         System.out.println("Cocina visitada");
-        for(IngredienteContext ingrediente : ctx.ingrediente()) {
+        for (IngredienteContext ingrediente : ctx.ingrediente()) {
             visit(ingrediente);
             System.out.println("Visitando un ingrediente: " + ingrediente.getText());
         }
@@ -24,19 +43,269 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitIngrediente(IngredienteContext ctx) {
+    public Integer visitIngrediente(IngredienteContext ctx) {
         return visitChildren(ctx);
     }
 
     @Override
-    public Object visitAgregar(AgregarContext ctx) {
-        return visitChildren(ctx);
+    public Integer visitAgregar(AgregarContext ctx) {
+
+        String nombre = ctx.INGREDIENTE().getText();
+        String tipo = ctx.cantidad().getText();
+
+        if (variables.containsKey(nombre)) {
+
+            System.out.println("Error: La variable " + nombre + " ya fue declarada.");
+
+        } else {
+
+            int valor = 0;
+
+            if (ctx.comparar() != null) {
+                valor = visit(ctx.comparar());
+            } else if (ctx.calculo() != null) {
+                valor = visit(ctx.calculo());
+            }
+
+            variables.put(nombre, valor);
+            tipos.put(nombre, tipo);
+
+            System.out.println("Declaración válida: " + tipo + " " + nombre);
+        }
+
+        return 0;
     }
 
     @Override
-    public Object visitCantidad(CantidadContext ctx) {
-        return visitChildren(ctx);
+    public Integer visitPoner(PonerContext ctx) {
 
+        String nombre = ctx.INGREDIENTE().getText();
+
+        int valor;
+        if (ctx.comparar() != null) {
+            valor = visit(ctx.comparar());
+        } else {
+            valor = visit(ctx.calculo());
+        }
+
+        if (!variables.containsKey(nombre)) {
+
+            System.out.println("Error: La variable " + nombre + " no ha sido declarada.");
+
+        } else {
+            variables.put(nombre, valor);
+            System.out.println("Asignación válida: " + nombre + " = " + valor);
+        }
+
+        return 0;
     }
-    
+
+    @Override
+    public Integer visitComparar(CompararContext ctx) {
+        int expr1 = visit(ctx.proporcion(0));
+        int expr2 = visit(ctx.proporcion(1));
+        String operador = ctx.es().getText();
+        switch (operador) {
+            case "<-->":
+                return expr1 == expr2 ? 1 : 0;
+            case "aceituna":
+                return expr1 != expr2 ? 1 : 0;
+            case "colesterol":
+                return expr1 < expr2 ? 1 : 0;
+            case "trigliceridos":
+                return expr1 > expr2 ? 1 : 0;
+            case "pepino":
+                return expr1 <= expr2 ? 1 : 0;
+            case "fideo":
+                return expr1 >= expr2 ? 1 : 0;
+        }
+        return 0;
+    }
+
+    @Override
+    public Integer visitCalculo(CalculoContext ctx) {
+        int result = visit(ctx.alimento(0));
+        for (int i = 1; i < ctx.alimento().size(); i++) {
+            String operador = ctx.getChild(2 * i - 1).getText();
+            if (operador.equals("+")) {
+                result += visit(ctx.alimento(i));
+            } else if (operador.equals("-")) {
+                result -= visit(ctx.alimento(i));
+            }
+        }
+        return result;
+    }
+
+    @Override
+    public Integer visitAlimento(AlimentoContext ctx) {
+        int result = visit(ctx.racion(0));
+        for (int i = 1; i < ctx.racion().size(); i++) {
+            String operador = ctx.getChild(2 * i - 1).getText();
+            if (operador.equals("*")) {
+                result *= visit(ctx.racion(i));
+            } else if (operador.equals("/")) {
+                result /= visit(ctx.racion(i));
+            }
+        }
+        return result;
+    }
+
+    // Nivel extra de slapchop: potencia (^) y raíz (*/)
+    @Override
+    public Integer visitRacion(RacionContext ctx) {
+        int result = visit(ctx.proporcion(0));
+        for (int i = 1; i < ctx.proporcion().size(); i++) {
+            String operador = ctx.getChild(2 * i - 1).getText();
+            if (operador.equals("^")) {
+                result = (int) Math.pow(result, visit(ctx.proporcion(i)));
+            } else if (operador.equals("*/")) {
+                result = (int) Math.pow(result, 1.0 / visit(ctx.proporcion(i)));
+            }
+        }
+        return result;
+    }
+
+    @Override
+    public Integer visitProporcion(ProporcionContext ctx) {
+        if (ctx.PORCION() != null) {
+            System.out.println("Visitando un entero: " + ctx.PORCION().getText());
+            return Integer.parseInt(ctx.PORCION().getText());
+        } else if (ctx.INGREDIENTE() != null) {
+            String id = ctx.INGREDIENTE().getText();
+            if (variables.containsKey(id)) {
+                System.out.println("Visitando una variable: " + id);
+                return variables.get(id);
+            } else {
+                System.err.println("Variable no definida: " + id);
+                return 0;
+            }
+        } else if (ctx.PAR_I() != null && ctx.PAR_D() != null) {
+            System.out.println("Visitando una expresión entre paréntesis");
+            return visit(ctx.calculo());
+        } else if (ctx.GRAMO() != null) {
+            System.out.println("Visitando un decimal: " + ctx.GRAMO().getText());
+            return (int) Double.parseDouble(ctx.GRAMO().getText());
+        } else if (ctx.VERDADERO() != null) {
+            return 1;
+        } else if (ctx.FALSO() != null) {
+            return 0;
+        }
+        return 0; // RECETA (cadena): igual que en Language, no tiene valor entero
+    }
+
+    @Override
+    public Integer visitLleva(LlevaContext ctx) {
+        int resultadoIf = visit(ctx.comparar(0));
+        if (resultadoIf != 0) {
+            System.out.println("Condición IF verdadera, ejecutando ifbody");
+            return visit(ctx.cocina(0));
+        } else {
+            for (int i = 0; i < ctx.ELSEIF().size(); i++) {
+                int resultadoElseIf = visit(ctx.comparar(i + 1));
+                if (resultadoElseIf != 0) {
+                    System.out.println("Condición ELSE IF verdadera, ejecutando elseIfbody");
+                    return visit(ctx.cocina(i + 1));
+                }
+            }
+            if (ctx.ELSE() != null) {
+                System.out.println("Ejecutando elsebody");
+                return visit(ctx.cocina(ctx.cocina().size() - 1));
+            }
+        }
+        return 0;
+    }
+
+    @Override
+    public Integer visitCicloFor(CicloForContext ctx) {
+
+        // 1. Ejecutar la declaración inicial
+        visit(ctx.agregar());
+
+        // 2. Obtener el nombre de la variable que se incrementará
+        String nombre = ctx.incremento().INGREDIENTE().getText();
+
+        System.out.println("Iniciando ciclo FOR con variable: " + nombre);
+
+        // 3. Evaluar la condición y repetir mientras sea verdadera
+        while (visit(ctx.comparar()) != 0) {
+
+            // Ejecutar las instrucciones del cuerpo
+            visit(ctx.cocina());
+
+            // Incrementar la variable
+            visit(ctx.incremento());
+        }
+
+        System.out.println("Ciclo FOR finalizado.");
+
+        return 0;
+    }
+
+    @Override
+    public Integer visitCicloWhile(CicloWhileContext ctx) {
+
+        System.out.println("Iniciando ciclo WHILE");
+
+        // Evaluar la condición
+        while (visit(ctx.comparar()) != 0) {
+
+            System.out.println("Condición verdadera");
+
+            // Ejecutar las instrucciones del cuerpo
+            visit(ctx.cocina());
+        }
+
+        System.out.println("Ciclo WHILE finalizado");
+
+        return 0;
+    }
+
+    @Override
+    public Integer visitFoto(FotoContext ctx) {
+        int resultado = visit(ctx.calculo());
+        System.out.println("Resultado de servir: " + resultado);
+        return resultado;
+    }
+
+    @Override
+    public Integer visitIncremento(IncrementoContext ctx) {
+
+        String nombre = ctx.INGREDIENTE().getText();
+
+        if (!variables.containsKey(nombre)) {
+
+            System.out.println("Error: La variable " + nombre + " no ha sido declarada.");
+            return 0;
+        }
+
+        int valor = variables.get(nombre);
+
+        valor++;
+        System.out.println("Incremento: " + nombre + " = " + valor);
+
+        variables.put(nombre, valor);
+
+        return valor;
+    }
+
+    @Override
+    public Integer visitRecetario(RecetarioContext ctx) {
+
+        String nombre = ctx.INGREDIENTE().getText();
+
+        if (!variables.containsKey(nombre)) {
+
+            System.out.println("Error: La variable " + nombre + " no ha sido declarada.");
+            return 0;
+        }
+
+        System.out.print("Ingresa un valor para " + nombre + ": ");
+        int valor = Integer.parseInt(entrada.nextLine().trim());
+
+        variables.put(nombre, valor);
+        System.out.println("Lectura válida: " + nombre + " = " + valor);
+
+        return valor;
+    }
+
 }

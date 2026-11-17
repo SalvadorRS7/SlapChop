@@ -16,6 +16,18 @@ public class slapchopBaseListener implements slapchopListener {
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
+	@Override public void enterPrograma(slapchopParser.ProgramaContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void exitPrograma(slapchopParser.ProgramaContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
 	@Override public void enterCocina(slapchopParser.CocinaContext ctx) { }
 	/**
 	 * {@inheritDoc}
@@ -40,18 +52,6 @@ public class slapchopBaseListener implements slapchopListener {
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterComentario(slapchopParser.ComentarioContext ctx) { }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation does nothing.</p>
-	 */
-	@Override public void exitComentario(slapchopParser.ComentarioContext ctx) { }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation does nothing.</p>
-	 */
 	@Override public void enterCantidad(slapchopParser.CantidadContext ctx) { }
 	/**
 	 * {@inheritDoc}
@@ -71,6 +71,18 @@ public class slapchopBaseListener implements slapchopListener {
 	 * <p>The default implementation does nothing.</p>
 	 */
 	@Override public void exitAgregar(slapchopParser.AgregarContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void enterPoner(slapchopParser.PonerContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void exitPoner(slapchopParser.PonerContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
@@ -112,6 +124,18 @@ public class slapchopBaseListener implements slapchopListener {
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
+	@Override public void enterProporcion(slapchopParser.ProporcionContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void exitProporcion(slapchopParser.ProporcionContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
 	@Override public void enterLleva(slapchopParser.LlevaContext ctx) { }
 	/**
 	 * {@inheritDoc}
@@ -124,13 +148,37 @@ public class slapchopBaseListener implements slapchopListener {
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterTiempo(slapchopParser.TiempoContext ctx) { }
+	@Override public void enterCicloWhile(slapchopParser.CicloWhileContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void exitTiempo(slapchopParser.TiempoContext ctx) { }
+	@Override public void exitCicloWhile(slapchopParser.CicloWhileContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void enterCicloFor(slapchopParser.CicloForContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void exitCicloFor(slapchopParser.CicloForContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void enterIncremento(slapchopParser.IncrementoContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void exitIncremento(slapchopParser.IncrementoContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *
@@ -179,18 +227,6 @@ public class slapchopBaseListener implements slapchopListener {
 	 * <p>The default implementation does nothing.</p>
 	 */
 	@Override public void exitRecetario(slapchopParser.RecetarioContext ctx) { }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation does nothing.</p>
-	 */
-	@Override public void enterProporcion(slapchopParser.ProporcionContext ctx) { }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation does nothing.</p>
-	 */
-	@Override public void exitProporcion(slapchopParser.ProporcionContext ctx) { }
 
 	/**
 	 * {@inheritDoc}
