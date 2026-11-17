@@ -27,7 +27,7 @@ racion   : proporcion ((OP_POTE | OP_RAI) proporcion)* ;
 proporcion : INGREDIENTE | RECETA | PORCION | GRAMO | VERDADERO | FALSO
            | PAR_I calculo PAR_D ;
 
-// Condicional:  # a trigliceridos b ! servilleta { ... } trapo ... mancha { ... }
+// Condicional: # a trigliceridos b ! servilleta { ... } # a <--> b ! trapo { ... } mancha { ... }
 lleva : GATO comparar TERMINA IF LLA_I cocina LLA_D
         (GATO comparar TERMINA ELSEIF LLA_I cocina LLA_D)*
         (ELSE LLA_I cocina LLA_D)? ;

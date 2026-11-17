@@ -1,22 +1,25 @@
-# pudin++ $ guisar # porcion pudin --> 5 $ pudin pepino 20 ! {
-xe --> 50 $
-}
-porcion galletas --> 7$
----E Hola
-porcion contador --> 1$
-# galletas servilleta trigliceridos 5  !
+---E ==========================================
+---E PRUEBA DE ERRORES SEMANTICOS
+---E ==========================================
+
+---E 1. Incremento de variable no declarada
+pudin++$
+
+---E 2. Redeclaracion de variable existente
+porcion azucar --> 2$
+porcion azucar --> 8$
+
+---E 3. Asignacion a variable no declarada
+xe --> 50$
+
+---E 4. Uso de variables no declaradas en condicion e impresion
+# temperatura pepino 100 ! servilleta
 {
-    servir #> "MuchasGalletas"$
-}
-mancha
-{
-    servir #> "PocasGalletas"$
+    servir #> ingredienteSecreto$
 }
 
-# contador pepino galletas microondas !
-{
-    servir #> contador$
-    contador --> contador + 1$
-}
+---E 5. Division entre cero
+porcion fallo --> 10 / 0$
 
-servir #> "Listo"$
+---E 6. Lectura sobre variable no declarada
+harina <# ponsarten()$

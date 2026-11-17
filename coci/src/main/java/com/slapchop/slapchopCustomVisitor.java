@@ -49,16 +49,12 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
 
     @Override
     public Integer visitAgregar(AgregarContext ctx) {
-
         String nombre = ctx.INGREDIENTE().getText();
         String tipo = ctx.cantidad().getText();
 
         if (variables.containsKey(nombre)) {
-
-            System.out.println("Error: La variable " + nombre + " ya fue declarada.");
-
+            System.err.println("Error semántico: La variable '" + nombre + "' ya fue declarada.");
         } else {
-
             int valor = 0;
 
             if (ctx.comparar() != null) {
@@ -70,7 +66,7 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
             variables.put(nombre, valor);
             tipos.put(nombre, tipo);
 
-            System.out.println("Declaración válida: " + tipo + " " + nombre);
+            System.out.println("Declaración válida: " + tipo + " " + nombre + " = " + valor);
         }
 
         return 0;
@@ -78,7 +74,6 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
 
     @Override
     public Integer visitPoner(PonerContext ctx) {
-
         String nombre = ctx.INGREDIENTE().getText();
 
         int valor;
@@ -89,9 +84,7 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         }
 
         if (!variables.containsKey(nombre)) {
-
-            System.out.println("Error: La variable " + nombre + " no ha sido declarada.");
-
+            System.err.println("Error semántico: La variable '" + nombre + "' no ha sido declarada.");
         } else {
             variables.put(nombre, valor);
             System.out.println("Asignación válida: " + nombre + " = " + valor);
@@ -105,6 +98,7 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         int expr1 = visit(ctx.proporcion(0));
         int expr2 = visit(ctx.proporcion(1));
         String operador = ctx.es().getText();
+
         switch (operador) {
             case "<-->":
                 return expr1 == expr2 ? 1 : 0;
@@ -144,13 +138,17 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
             if (operador.equals("*")) {
                 result *= visit(ctx.racion(i));
             } else if (operador.equals("/")) {
-                result /= visit(ctx.racion(i));
+                int divisor = visit(ctx.racion(i));
+                if (divisor == 0) {
+                    System.err.println("Error semántico: División entre cero.");
+                    return 0;
+                }
+                result /= divisor;
             }
         }
         return result;
     }
 
-    // Nivel extra de slapchop: potencia (^) y raíz (*/)
     @Override
     public Integer visitRacion(RacionContext ctx) {
         int result = visit(ctx.proporcion(0));
@@ -159,7 +157,12 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
             if (operador.equals("^")) {
                 result = (int) Math.pow(result, visit(ctx.proporcion(i)));
             } else if (operador.equals("*/")) {
-                result = (int) Math.pow(result, 1.0 / visit(ctx.proporcion(i)));
+                int indice = visit(ctx.proporcion(i));
+                if (indice == 0) {
+                    System.err.println("Error semántico: Índice de raíz no puede ser cero.");
+                    return 0;
+                }
+                result = (int) Math.pow(result, 1.0 / indice);
             }
         }
         return result;
@@ -176,7 +179,7 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
                 System.out.println("Visitando una variable: " + id);
                 return variables.get(id);
             } else {
-                System.err.println("Variable no definida: " + id);
+                System.err.println("Error semántico: Variable no definida '" + id + "'.");
                 return 0;
             }
         } else if (ctx.PAR_I() != null && ctx.PAR_D() != null) {
@@ -190,25 +193,25 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         } else if (ctx.FALSO() != null) {
             return 0;
         }
-        return 0; // RECETA (cadena): igual que en Language, no tiene valor entero
+        return 0;
     }
 
     @Override
     public Integer visitLleva(LlevaContext ctx) {
         int resultadoIf = visit(ctx.comparar(0));
         if (resultadoIf != 0) {
-            System.out.println("Condición IF verdadera, ejecutando ifbody");
+            System.out.println("Condición IF verdadera, ejecutando servilleta");
             return visit(ctx.cocina(0));
         } else {
             for (int i = 0; i < ctx.ELSEIF().size(); i++) {
                 int resultadoElseIf = visit(ctx.comparar(i + 1));
                 if (resultadoElseIf != 0) {
-                    System.out.println("Condición ELSE IF verdadera, ejecutando elseIfbody");
+                    System.out.println("Condición ELSE IF verdadera, ejecutando trapo");
                     return visit(ctx.cocina(i + 1));
                 }
             }
             if (ctx.ELSE() != null) {
-                System.out.println("Ejecutando elsebody");
+                System.out.println("Ejecutando mancha (else)");
                 return visit(ctx.cocina(ctx.cocina().size() - 1));
             }
         }
@@ -217,51 +220,41 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
 
     @Override
     public Integer visitCicloFor(CicloForContext ctx) {
-
-        // 1. Ejecutar la declaración inicial
         visit(ctx.agregar());
-
-        // 2. Obtener el nombre de la variable que se incrementará
         String nombre = ctx.incremento().INGREDIENTE().getText();
+        System.out.println("Iniciando ciclo FOR (guisar) con variable: " + nombre);
 
-        System.out.println("Iniciando ciclo FOR con variable: " + nombre);
-
-        // 3. Evaluar la condición y repetir mientras sea verdadera
         while (visit(ctx.comparar()) != 0) {
-
-            // Ejecutar las instrucciones del cuerpo
             visit(ctx.cocina());
-
-            // Incrementar la variable
             visit(ctx.incremento());
         }
 
-        System.out.println("Ciclo FOR finalizado.");
-
+        System.out.println("Ciclo FOR (guisar) finalizado.");
         return 0;
     }
 
     @Override
     public Integer visitCicloWhile(CicloWhileContext ctx) {
+        System.out.println("Iniciando ciclo WHILE (microondas)");
 
-        System.out.println("Iniciando ciclo WHILE");
-
-        // Evaluar la condición
         while (visit(ctx.comparar()) != 0) {
-
             System.out.println("Condición verdadera");
-
-            // Ejecutar las instrucciones del cuerpo
             visit(ctx.cocina());
         }
 
-        System.out.println("Ciclo WHILE finalizado");
-
+        System.out.println("Ciclo WHILE (microondas) finalizado.");
         return 0;
     }
 
     @Override
     public Integer visitFoto(FotoContext ctx) {
+        String textoCrudo = ctx.calculo().getText();
+        if (textoCrudo.startsWith("\"") && textoCrudo.endsWith("\"")) {
+            String cadenaLimpia = textoCrudo.substring(1, textoCrudo.length() - 1);
+            System.out.println("Resultado de servir: " + cadenaLimpia);
+            return 0;
+        }
+
         int resultado = visit(ctx.calculo());
         System.out.println("Resultado de servir: " + resultado);
         return resultado;
@@ -269,33 +262,26 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
 
     @Override
     public Integer visitIncremento(IncrementoContext ctx) {
-
         String nombre = ctx.INGREDIENTE().getText();
 
         if (!variables.containsKey(nombre)) {
-
-            System.out.println("Error: La variable " + nombre + " no ha sido declarada.");
+            System.err.println("Error semántico: La variable '" + nombre + "' no ha sido declarada.");
             return 0;
         }
 
-        int valor = variables.get(nombre);
-
-        valor++;
-        System.out.println("Incremento: " + nombre + " = " + valor);
-
+        int valor = variables.get(nombre) + 1;
         variables.put(nombre, valor);
+        System.out.println("Incremento: " + nombre + " = " + valor);
 
         return valor;
     }
 
     @Override
     public Integer visitRecetario(RecetarioContext ctx) {
-
         String nombre = ctx.INGREDIENTE().getText();
 
         if (!variables.containsKey(nombre)) {
-
-            System.out.println("Error: La variable " + nombre + " no ha sido declarada.");
+            System.err.println("Error semántico: La variable '" + nombre + "' no ha sido declarada.");
             return 0;
         }
 
@@ -307,5 +293,4 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
 
         return valor;
     }
-
 }

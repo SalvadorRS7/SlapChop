@@ -13,36 +13,37 @@ public class Main {
     private static final String DIRBASE = "slapchop\\coci\\src\\test\\resources\\";
 
     public static void main(String[] args) throws IOException {
-        String files[] = args.length==0? new String[]{ "test." + EXTENSION } : args;
+        String files[] = args.length == 0 ? new String[]{ "test." + EXTENSION } : args;
         System.out.println("Dirbase: " + DIRBASE);
-        for (String file : files){
-            System.out.println("START: " + file);
 
+        for (String file : files) {
+            System.out.println("START: " + file);
 
             CharStream in = CharStreams.fromFileName(DIRBASE + file);
             slapchopLexer lexer = new slapchopLexer(in);
             CommonTokenStream tokens = new CommonTokenStream(lexer);
-            //Se añadio
+
             tokens.fill();
-            System.out.print("TOKENS: ");
-            tokens.getTokens().forEach( token -> {
-                    System.out.println(
-                        "Texto: " + token.getText() +
-                        "| Tipo: " + slapchopLexer.VOCABULARY.getSymbolicName
-                        (token.getType()) +
-                        "| Ln " + token.getLine() + ", Col " + token.getCharPositionInLine()
-                    );
-                }
-            );
+            System.out.println("TOKENS:");
+            tokens.getTokens().forEach(token -> {
+                System.out.println(
+                    "Texto: " + token.getText() +
+                    "| Tipo: " + slapchopLexer.VOCABULARY.getSymbolicName(token.getType()) +
+                    "| Ln " + token.getLine() + ", Col " + token.getCharPositionInLine()
+                );
+            });
 
             slapchopParser parser = new slapchopParser(tokens);
-            //slapchopParser.StartContext tree = parser.start();
-            slapchopParser.CocinaContext tree = parser.cocina();
+            slapchopParser.ProgramaContext tree = parser.programa();
 
             Trees.inspect(tree, parser);
 
-            slapchopCustomVisitor visitor = new slapchopCustomVisitor();
-            visitor.visit(tree);
+            if (parser.getNumberOfSyntaxErrors() == 0) {
+                slapchopCustomVisitor visitor = new slapchopCustomVisitor();
+                visitor.visit(tree);
+            } else {
+                System.err.println("Se encontraron " + parser.getNumberOfSyntaxErrors() + " errores sintácticos. Ejecución abortada.");
+            }
 
             System.out.println("FINISH: " + file);
         }
