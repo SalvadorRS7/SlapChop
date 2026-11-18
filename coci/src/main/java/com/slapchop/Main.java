@@ -9,8 +9,9 @@ import org.antlr.v4.runtime.CommonTokenStream;
 
 public class Main {
 
+    
     private static final String EXTENSION = "coci";
-    private static final String DIRBASE = "slapchop\\coci\\src\\test\\resources\\";
+    private static final String DIRBASE = "coci\\src\\test\\resources\\";
 
     public static void main(String[] args) throws IOException {
         String files[] = args.length == 0 ? new String[]{ "test." + EXTENSION } : args;
@@ -40,11 +41,14 @@ public class Main {
 
             if (parser.getNumberOfSyntaxErrors() == 0) {
                 slapchopCustomVisitor visitor = new slapchopCustomVisitor();
-                visitor.visit(tree);
+                try {
+                    visitor.visit(tree);
+                } catch (RuntimeException e) {
+                    System.err.println(e.getMessage());
+                }
             } else {
-                System.err.println("Se encontraron " + parser.getNumberOfSyntaxErrors() + " errores sintácticos. Ejecución abortada.");
+                System.out.println("Se encontraron " + parser.getNumberOfSyntaxErrors() + " errores sintácticos. Ejecución abortada.");
             }
-
             System.out.println("FINISH: " + file);
         }
     }

@@ -7,6 +7,16 @@ import org.antlr.v4.runtime.tree.ParseTreeListener;
  */
 public interface slapchopListener extends ParseTreeListener {
 	/**
+	 * Enter a parse tree produced by {@link slapchopParser#programa}.
+	 * @param ctx the parse tree
+	 */
+	void enterPrograma(slapchopParser.ProgramaContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link slapchopParser#programa}.
+	 * @param ctx the parse tree
+	 */
+	void exitPrograma(slapchopParser.ProgramaContext ctx);
+	/**
 	 * Enter a parse tree produced by {@link slapchopParser#cocina}.
 	 * @param ctx the parse tree
 	 */
@@ -27,16 +37,6 @@ public interface slapchopListener extends ParseTreeListener {
 	 */
 	void exitIngrediente(slapchopParser.IngredienteContext ctx);
 	/**
-	 * Enter a parse tree produced by {@link slapchopParser#comentario}.
-	 * @param ctx the parse tree
-	 */
-	void enterComentario(slapchopParser.ComentarioContext ctx);
-	/**
-	 * Exit a parse tree produced by {@link slapchopParser#comentario}.
-	 * @param ctx the parse tree
-	 */
-	void exitComentario(slapchopParser.ComentarioContext ctx);
-	/**
 	 * Enter a parse tree produced by {@link slapchopParser#cantidad}.
 	 * @param ctx the parse tree
 	 */
@@ -56,6 +56,16 @@ public interface slapchopListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void exitAgregar(slapchopParser.AgregarContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link slapchopParser#poner}.
+	 * @param ctx the parse tree
+	 */
+	void enterPoner(slapchopParser.PonerContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link slapchopParser#poner}.
+	 * @param ctx the parse tree
+	 */
+	void exitPoner(slapchopParser.PonerContext ctx);
 	/**
 	 * Enter a parse tree produced by {@link slapchopParser#calculo}.
 	 * @param ctx the parse tree
@@ -87,6 +97,16 @@ public interface slapchopListener extends ParseTreeListener {
 	 */
 	void exitRacion(slapchopParser.RacionContext ctx);
 	/**
+	 * Enter a parse tree produced by {@link slapchopParser#proporcion}.
+	 * @param ctx the parse tree
+	 */
+	void enterProporcion(slapchopParser.ProporcionContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link slapchopParser#proporcion}.
+	 * @param ctx the parse tree
+	 */
+	void exitProporcion(slapchopParser.ProporcionContext ctx);
+	/**
 	 * Enter a parse tree produced by {@link slapchopParser#lleva}.
 	 * @param ctx the parse tree
 	 */
@@ -97,15 +117,39 @@ public interface slapchopListener extends ParseTreeListener {
 	 */
 	void exitLleva(slapchopParser.LlevaContext ctx);
 	/**
-	 * Enter a parse tree produced by {@link slapchopParser#tiempo}.
+	 * Enter a parse tree produced by the {@code cicloWhile}
+	 * labeled alternative in {@link slapchopParser#tiempo}.
 	 * @param ctx the parse tree
 	 */
-	void enterTiempo(slapchopParser.TiempoContext ctx);
+	void enterCicloWhile(slapchopParser.CicloWhileContext ctx);
 	/**
-	 * Exit a parse tree produced by {@link slapchopParser#tiempo}.
+	 * Exit a parse tree produced by the {@code cicloWhile}
+	 * labeled alternative in {@link slapchopParser#tiempo}.
 	 * @param ctx the parse tree
 	 */
-	void exitTiempo(slapchopParser.TiempoContext ctx);
+	void exitCicloWhile(slapchopParser.CicloWhileContext ctx);
+	/**
+	 * Enter a parse tree produced by the {@code cicloFor}
+	 * labeled alternative in {@link slapchopParser#tiempo}.
+	 * @param ctx the parse tree
+	 */
+	void enterCicloFor(slapchopParser.CicloForContext ctx);
+	/**
+	 * Exit a parse tree produced by the {@code cicloFor}
+	 * labeled alternative in {@link slapchopParser#tiempo}.
+	 * @param ctx the parse tree
+	 */
+	void exitCicloFor(slapchopParser.CicloForContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link slapchopParser#incremento}.
+	 * @param ctx the parse tree
+	 */
+	void enterIncremento(slapchopParser.IncrementoContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link slapchopParser#incremento}.
+	 * @param ctx the parse tree
+	 */
+	void exitIncremento(slapchopParser.IncrementoContext ctx);
 	/**
 	 * Enter a parse tree produced by {@link slapchopParser#comparar}.
 	 * @param ctx the parse tree
@@ -146,14 +190,4 @@ public interface slapchopListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void exitRecetario(slapchopParser.RecetarioContext ctx);
-	/**
-	 * Enter a parse tree produced by {@link slapchopParser#proporcion}.
-	 * @param ctx the parse tree
-	 */
-	void enterProporcion(slapchopParser.ProporcionContext ctx);
-	/**
-	 * Exit a parse tree produced by {@link slapchopParser#proporcion}.
-	 * @param ctx the parse tree
-	 */
-	void exitProporcion(slapchopParser.ProporcionContext ctx);
 }

@@ -1,25 +1,39 @@
----E ==========================================
----E PRUEBA DE ERRORES SEMANTICOS
----E ==========================================
+porcion a --> 10 $
+gramo g --> 2.5 $
+cebolla b --> tambien $
+porcion c $
+servir #> a $
 
----E 1. Incremento de variable no declarada
-pudin++$
+porcion a --> 2 + 3 * 4 $
+servir #> a $
+servir #> (2 + 3) * 4 $
+servir #> 2 ^ 3 $
+servir #> 9 */ 2 $
+servir #> 10 / 3 $
 
----E 2. Redeclaracion de variable existente
-porcion azucar --> 2$
-porcion azucar --> 8$
+porcion x --> 5 $
+x --> x + 1 $
+cebolla r --> x trigliceridos 3 $
+servir #> r $
 
----E 3. Asignacion a variable no declarada
-xe --> 50$
-
----E 4. Uso de variables no declaradas en condicion e impresion
-# temperatura pepino 100 ! servilleta
-{
-    servir #> ingredienteSecreto$
+porcion x --> 5 $
+# x colesterol 3 ! servilleta {
+  servir #> 1 $
+} # x colesterol 10 ! trapo {
+  servir #> 2 $
+} mancha {
+  servir #> 3 $
 }
 
----E 5. Division entre cero
-porcion fallo --> 10 / 0$
+porcion x --> 0 $
+# x colesterol 3 microondas ! {
+  x ++ $
+}
+servir #> x $
 
----E 6. Lectura sobre variable no declarada
-harina <# ponsarten()$
+# porcion i --> 0 $ i colesterol 3 $ i ++ guisar ! {
+  servir #> i $
+}
+
+---E esto es un comentario
+porcion a --> 1 $

@@ -8,8 +8,10 @@
     <name>coci</name>
     <packaging>jar</packaging>
     <properties>
-        <antlr4.version>4.9.2</antlr4.version>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <antlr4.version>4.9.2</antlr4.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
     </properties>
     <dependencies>
         <dependency>

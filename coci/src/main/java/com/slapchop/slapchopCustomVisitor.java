@@ -44,7 +44,12 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
 
     @Override
     public Integer visitIngrediente(IngredienteContext ctx) {
+        try{
         return visitChildren(ctx);
+        }catch(RuntimeException e){
+            System.out.println(e.getMessage());
+            return 0;
+        }
     }
 
     @Override
@@ -53,7 +58,7 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         String tipo = ctx.cantidad().getText();
 
         if (variables.containsKey(nombre)) {
-            System.err.println("Error semántico: La variable '" + nombre + "' ya fue declarada.");
+            throw new RuntimeException("Error semántico: La variable '" + nombre + "' ya fue declarada. (Linea " + ctx.getStart().getLine() + ")" );
         } else {
             int valor = 0;
 
@@ -84,7 +89,7 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         }
 
         if (!variables.containsKey(nombre)) {
-            System.err.println("Error semántico: La variable '" + nombre + "' no ha sido declarada.");
+            throw new RuntimeException("Error semántico: La variable '" + nombre + "' no ha sido declarada. (linea " + ctx.getStart().getLine() + ")");
         } else {
             variables.put(nombre, valor);
             System.out.println("Asignación válida: " + nombre + " = " + valor);
@@ -140,8 +145,7 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
             } else if (operador.equals("/")) {
                 int divisor = visit(ctx.racion(i));
                 if (divisor == 0) {
-                    System.err.println("Error semántico: División entre cero.");
-                    return 0;
+                    throw new RuntimeException("Error semántico: División entre cero. (linea " + ctx.getStart().getLine() + ")");
                 }
                 result /= divisor;
             }
@@ -159,8 +163,7 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
             } else if (operador.equals("*/")) {
                 int indice = visit(ctx.proporcion(i));
                 if (indice == 0) {
-                    System.err.println("Error semántico: Índice de raíz no puede ser cero.");
-                    return 0;
+                    throw new RuntimeException("Error semántico: Índice de raíz no puede ser cero. (linea " + ctx.getStart().getLine() + ")");
                 }
                 result = (int) Math.pow(result, 1.0 / indice);
             }
@@ -179,8 +182,7 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
                 System.out.println("Visitando una variable: " + id);
                 return variables.get(id);
             } else {
-                System.err.println("Error semántico: Variable no definida '" + id + "'.");
-                return 0;
+                throw new RuntimeException("Error semántico: Variable no definida '" + id + "'. (linea " + ctx.getStart().getLine() + ")");
             }
         } else if (ctx.PAR_I() != null && ctx.PAR_D() != null) {
             System.out.println("Visitando una expresión entre paréntesis");
@@ -265,8 +267,7 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         String nombre = ctx.INGREDIENTE().getText();
 
         if (!variables.containsKey(nombre)) {
-            System.err.println("Error semántico: La variable '" + nombre + "' no ha sido declarada.");
-            return 0;
+            throw new RuntimeException("Error semántico: La variable '" + nombre + "' no ha sido declarada. (linea  " + ctx.getStart().getLine() + ")");
         }
 
         int valor = variables.get(nombre) + 1;
@@ -281,8 +282,7 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         String nombre = ctx.INGREDIENTE().getText();
 
         if (!variables.containsKey(nombre)) {
-            System.err.println("Error semántico: La variable '" + nombre + "' no ha sido declarada.");
-            return 0;
+            throw new RuntimeException("Error semántico: La variable '" + nombre + "' no ha sido declarada. (linea" + ctx.getStart().getLine() + ")");
         }
 
         System.out.print("Ingresa un valor para " + nombre + ": ");
