@@ -1,39 +1,24 @@
+---E --- FLUJO VALIDO ---
 porcion a --> 10 $
-gramo g --> 2.5 $
 cebolla b --> tambien $
-porcion c $
+a --> (a + 5) * 2 $
 servir #> a $
 
-porcion a --> 2 + 3 * 4 $
-servir #> a $
-servir #> (2 + 3) * 4 $
-servir #> 2 ^ 3 $
-servir #> 9 */ 2 $
-servir #> 10 / 3 $
-
-porcion x --> 5 $
-x --> x + 1 $
-cebolla r --> x trigliceridos 3 $
-servir #> r $
-
-porcion x --> 5 $
-# x colesterol 3 ! servilleta {
+# a trigliceridos 20 ! servilleta {
   servir #> 1 $
-} # x colesterol 10 ! trapo {
-  servir #> 2 $
 } mancha {
-  servir #> 3 $
+  servir #> 0 $
 }
 
-porcion x --> 0 $
-# x colesterol 3 microondas ! {
-  x ++ $
-}
-servir #> x $
-
-# porcion i --> 0 $ i colesterol 3 $ i ++ guisar ! {
+# porcion i --> 0 $ i colesterol 2 $ i ++ guisar ! {
   servir #> i $
 }
 
----E esto es un comentario
-porcion a --> 1 $
+---E --- PRUEBAS DE ERROR (Descomenta una a la vez) ---
+---Eporcion err1 --> 10 / 0 $
+---Eporcion a --> 1 $
+---E servir #> noExiste $
+---E porcion malTipo --> 5 trigliceridos 3 $
+---E b ++ $
+---E porcion raizNeg --> -9 */ 2 $
+---E porcion overflow --> 2147483647 + 1 $
