@@ -3,13 +3,41 @@
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-    background-color: #FAF7F2;
-    color: #1C1917;
+    background-color: #F7F1E8;
+    color: #1C1815;
   }
 
   code, pre, textarea.font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
+}
+
+.font-display {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+}
+
+.workshop-bg {
+  background-color: #F7F1E8;
+  background-image:
+    radial-gradient(rgba(194, 65, 12, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(28, 24, 21, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide {
+  animation: fadeSlideUp 0.24s ease-out both;
 }
 
 .dark-scroll::-webkit-scrollbar {
@@ -18,14 +46,14 @@
 }
 
 .dark-scroll::-webkit-scrollbar-track {
-  background: #1C1917;
+  background: #1A1715;
 }
 
 .dark-scroll::-webkit-scrollbar-thumb {
-  background: #44403C;
+  background: #473E37;
   border-radius: 9999px;
 }
 
 .dark-scroll::-webkit-scrollbar-thumb:hover {
-  background: #57534E;
+  background: #5E5249;
 }

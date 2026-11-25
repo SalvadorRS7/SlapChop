@@ -28,7 +28,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF7F2] text-[#1C1917]">
+    <div className="workshop-bg flex min-h-screen flex-col text-[#1C1815]">
       <Navbar activeView={activeView} onNavigate={handleNavigate} />
 
       <main className="flex-1">
@@ -49,13 +49,14 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#E7DFD5] bg-[#FFFDF9] py-5">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-[#6B625B] sm:flex-row sm:px-6 lg:px-8">
+      <footer className="border-t border-[#E3D8C8] bg-[#FCF8F2] py-5">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-[#5E5249] sm:flex-row sm:px-6 lg:px-8">
           <p>
-            SlapChop (<code className="font-mono font-semibold text-[#D94826]">.coci</code>) —
-            ANTLR4 + Java Interpreter Playground
+            <strong className="font-display text-sm text-[#1C1815]">SlapChop</strong> (
+            <code className="font-mono font-semibold text-[#C2410C]">.coci</code>) — Taller
+            Culinario de Código • Intérprete ANTLR4 + Java
           </p>
-          <p>Week 1 Scope • Home, Tutorial &amp; Live Editor</p>
+          <p>Alcance Semana 1 • Inicio, Recetario de Sintaxis y Estación de Preparación</p>
         </div>
       </footer>
     </div>
