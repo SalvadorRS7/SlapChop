@@ -218,6 +218,7 @@ export const TUTORIAL_CHAPTERS = [
   {
     id: 'sintaxis-basica',
     number: '01',
+    filename: '01_sintaxis_basica.coci',
     title: 'Sintaxis básica',
     summary:
       'Todo programa SlapChop usa la extensión .coci y se analiza por completo hasta EOF. Las sentencias simples terminan en $, mientras los bloques con llaves { ... } no lo llevan.',
@@ -235,6 +236,7 @@ servir #> ingredientes $`,
   {
     id: 'tipos-variables',
     number: '02',
+    filename: '02_tipos_variables.coci',
     title: 'Tipos y variables',
     summary:
       'Declara variables con un tipo culinario y un identificador válido. Si omites --> valor, la variable se inicializa automáticamente en 0. Las booleanas usan cebolla con tambien o tamal.',
@@ -269,6 +271,7 @@ servir #> caliente $`,
   {
     id: 'asignaciones-operadores',
     number: '03',
+    filename: '03_operadores.coci',
     title: 'Asignaciones y operadores',
     summary:
       'Reasigna una variable declarada con -->, incrementa contadores numéricos con ++ y evalúa comparaciones mediante palabras reservadas relacionales.',
@@ -303,6 +306,7 @@ servir #> aprobado $`,
   {
     id: 'expresiones',
     number: '04',
+    filename: '04_expresiones.coci',
     title: 'Expresiones',
     summary:
       'La jerarquía de reglas calculo → alimento → racion → proporcion aplica precedencia matemática estándar e incluye potencia (^), raíz n-ésima (*/) y agrupación con paréntesis.',
@@ -327,6 +331,7 @@ servir #> esGrande $`,
   {
     id: 'decisiones',
     number: '05',
+    filename: '05_decisiones.coci',
     title: 'Decisiones',
     summary:
       'Las estructuras condicionales envuelven la comparación entre # y ! antes de servilleta (if), permiten ramas encadenadas con trapo (else if) y un respaldo opcional con mancha (else).',
@@ -350,6 +355,7 @@ porcion temperatura --> 75 $
   {
     id: 'ciclos',
     number: '06',
+    filename: '06_ciclos.coci',
     title: 'Ciclos',
     summary:
       'Controla repeticiones con microondas (while) o guisar (for). A diferencia de servilleta, el signo ! se escribe después de microondas o guisar justo antes de {.',
@@ -374,6 +380,7 @@ porcion intentos --> 0 $
   {
     id: 'entrada-salida',
     number: '07',
+    filename: '07_entrada_salida.coci',
     title: 'Entrada y salida',
     summary:
       'Muestra resultados o mensajes en la consola con servir #> y lee valores de Entrada Estándar hacia variables previamente declaradas usando <# ponsarten().',
@@ -393,28 +400,32 @@ servir #> doble $`,
   },
 ];
 
-export const EDITOR_PRESETS = [
+export const IDE_RECIPES = [
   {
-    id: 'demo-test',
-    label: 'test.coci (Demo oficial)',
+    id: 'test.coci',
+    name: 'test.coci',
+    tag: 'Demo oficial',
     code: DEMO_TEST_COCI,
     input: '',
   },
   {
-    id: 'variables',
-    label: 'Variables y cálculo',
+    id: 'variables.coci',
+    name: 'variables.coci',
+    tag: 'Variables y cálculo',
     code: HERO_RECIPES[0].code,
     input: '',
   },
   {
-    id: 'servilleta',
-    label: 'Decisiones (servilleta / trapo / mancha)',
+    id: 'servilleta.coci',
+    name: 'servilleta.coci',
+    tag: 'Condicionales',
     code: HERO_RECIPES[1].code,
     input: '',
   },
   {
-    id: 'ciclos',
-    label: 'Ciclos (guisar y microondas)',
+    id: 'ciclos_guisar.coci',
+    name: 'ciclos_guisar.coci',
+    tag: 'Ciclos',
     code: `---E Ciclo microondas y ciclo guisar
 porcion paso --> 0 $
 # paso colesterol 2 microondas ! {
@@ -428,8 +439,9 @@ porcion paso --> 0 $
     input: '',
   },
   {
-    id: 'ponsarten',
-    label: 'Entrada Estándar (ponsarten)',
+    id: 'entrada_ponsarten.coci',
+    name: 'entrada_ponsarten.coci',
+    tag: 'Entrada stdin',
     code: `---E Lectura interactiva con ponsarten()
 porcion edad --> 0 $
 edad <# ponsarten() $
@@ -443,8 +455,9 @@ servir #> edad $`,
     input: '21\n',
   },
   {
-    id: 'error-sintaxis',
-    label: 'Error de sintaxis',
+    id: 'error_sintaxis.coci',
+    name: 'error_sintaxis.coci',
+    tag: 'Error ANTLR4',
     code: `---E Falta el terminador $ al final
 porcion a --> 10`,
     input: '',

@@ -16,19 +16,39 @@
   }
 }
 
-@keyframes fadeInPanel {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
+@keyframes meshDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  50% {
+    transform: translate3d(2%, -2%, 0) scale(1.04);
   }
 }
 
-.animate-fade-in {
-  animation: fadeInPanel 0.16s ease-out both;
+.stripe-mesh-orb {
+  animation: meshDrift 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.stripe-mesh-orb-delayed {
+  animation: meshDrift 20s ease-in-out infinite reverse;
+  will-change: transform;
+}
+
+.spotlight-light {
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(232, 93, 63, 0.08),
+    transparent 65%
+  );
+}
+
+.spotlight-dark {
+  background: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(56, 189, 248, 0.14),
+    transparent 65%
+  );
 }
 
 .navy-scroll::-webkit-scrollbar {
