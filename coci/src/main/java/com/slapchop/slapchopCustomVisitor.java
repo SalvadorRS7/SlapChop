@@ -1,8 +1,6 @@
 package com.slapchop;
 
 import java.util.HashMap;
-import java.util.NoSuchElementException;
-import java.util.Objects;
 import java.util.Scanner;
 
 import com.slapchop.slapchopParser.AgregarContext;
@@ -29,16 +27,9 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
 
     private final Scanner entrada = new Scanner(System.in);
 
-    private boolean esTipoBooleano(String tipo) {
-        if (tipo == null) return false;
-        String t = tipo.toLowerCase();
-        return t.contains("cebolla") || t.contains("bool");
-    }
-
     @Override
     public Integer visitPrograma(ProgramaContext ctx) {
-        Objects.requireNonNull(ctx.cocina());
-        System.out.println("Cocina visitada (Linea : " + ctx.getStart().getLine() + ")");
+        System.out.println("Cocina visitada" + " (Linea : " + ctx.getStart().getLine() + ")");
         return visit(ctx.cocina());
     }
 
@@ -53,7 +44,13 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
 
     @Override
     public Integer visitIngrediente(IngredienteContext ctx) {
+    try {
         return visitChildren(ctx);
+        } catch (RuntimeException e) {
+        System.out.println(e.getMessage());
+        e.printStackTrace();   // <-- aquí
+        return 0;
+        }
     }
 
     @Override
@@ -62,27 +59,22 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         String tipo = ctx.cantidad().getText();
 
         if (variables.containsKey(nombre)) {
-            throw new IllegalStateException();
+            throw new IllegalStateException("Error semántico: La variable '" + nombre + "' ya fue declarada. (Linea " + ctx.getStart().getLine() + ")" );
+        } else {
+            int valor = 0;
+
+            if (ctx.comparar() != null) {
+                valor = visit(ctx.comparar());
+            } else if (ctx.calculo() != null) {
+                valor = visit(ctx.calculo());
+            }
+
+            variables.put(nombre, valor);
+            tipos.put(nombre, tipo);
+
+            System.out.println("Declaración válida: " + tipo + " " + nombre + " = " + valor +  " (Linea : " + ctx.getStart().getLine() + ")");
         }
 
-        int valor = 0;
-
-        if (ctx.comparar() != null) {
-            if (!esTipoBooleano(tipo)) {
-                throw new IllegalArgumentException();
-            }
-            valor = visit(ctx.comparar());
-        } else if (ctx.calculo() != null) {
-            valor = visit(ctx.calculo());
-            if (esTipoBooleano(tipo) && (valor != 0 && valor != 1)) {
-                throw new IllegalArgumentException();
-            }
-        }
-
-        variables.put(nombre, valor);
-        tipos.put(nombre, tipo);
-
-        System.out.println("Declaración válida: " + tipo + " " + nombre + " = " + valor + " (Linea : " + ctx.getStart().getLine() + ")");
         return 0;
     }
 
@@ -90,27 +82,20 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
     public Integer visitPoner(PonerContext ctx) {
         String nombre = ctx.INGREDIENTE().getText();
 
-        if (!variables.containsKey(nombre)) {
-            throw new IllegalStateException();
-        }
-
-        String tipoDeclarado = tipos.get(nombre);
         int valor;
-
         if (ctx.comparar() != null) {
-            if (!esTipoBooleano(tipoDeclarado)) {
-                throw new IllegalArgumentException();
-            }
             valor = visit(ctx.comparar());
         } else {
             valor = visit(ctx.calculo());
-            if (esTipoBooleano(tipoDeclarado) && (valor != 0 && valor != 1)) {
-                throw new IllegalArgumentException();
-            }
         }
 
-        variables.put(nombre, valor);
-        System.out.println("Asignación válida: " + nombre + " = " + valor + " (Linea : " + ctx.getStart().getLine() + ")");
+        if (!variables.containsKey(nombre)) {
+            throw new IllegalStateException("Error semántico: La variable '" + nombre + "' no ha sido declarada. (linea " + ctx.getStart().getLine() + ")");
+        } else {
+            variables.put(nombre, valor);
+            System.out.println("Asignación válida: " + nombre + " = " + valor + " (Linea : " + ctx.getStart().getLine() + ")");
+        }
+
         return 0;
     }
 
@@ -133,9 +118,8 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
                 return expr1 <= expr2 ? 1 : 0;
             case "fideo":
                 return expr1 >= expr2 ? 1 : 0;
-            default:
-                throw new UnsupportedOperationException();
         }
+        return 0;
     }
 
     @Override
@@ -144,9 +128,9 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         for (int i = 1; i < ctx.alimento().size(); i++) {
             String operador = ctx.getChild(2 * i - 1).getText();
             if (operador.equals("+")) {
-                result = Math.addExact(result, visit(ctx.alimento(i)));
+                result += visit(ctx.alimento(i));
             } else if (operador.equals("-")) {
-                result = Math.subtractExact(result, visit(ctx.alimento(i)));
+                result -= visit(ctx.alimento(i));
             }
         }
         return result;
@@ -157,13 +141,14 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         int result = visit(ctx.racion(0));
         for (int i = 1; i < ctx.racion().size(); i++) {
             String operador = ctx.getChild(2 * i - 1).getText();
-            int divisor = visit(ctx.racion(i));
             if (operador.equals("*")) {
-                result = Math.multiplyExact(result, divisor);
+                result *= visit(ctx.racion(i));
             } else if (operador.equals("/")) {
+                int divisor = visit(ctx.racion(i));
+                if (divisor == 0) {
+                    throw new ArithmeticException("Error semántico: División entre cero. (linea " + ctx.getStart().getLine() + ")");
+                }
                 result /= divisor;
-            } else if (operador.equals("%")) {
-                result %= divisor;
             }
         }
         return result;
@@ -174,24 +159,14 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         int result = visit(ctx.proporcion(0));
         for (int i = 1; i < ctx.proporcion().size(); i++) {
             String operador = ctx.getChild(2 * i - 1).getText();
-            int operando = visit(ctx.proporcion(i));
             if (operador.equals("^")) {
-                if (result == 0 && operando < 0) {
-                    throw new ArithmeticException();
-                }
-                double potencia = Math.pow(result, operando);
-                if (Double.isNaN(potencia) || Double.isInfinite(potencia)) {
-                    throw new ArithmeticException();
-                }
-                result = Math.toIntExact((long) potencia);
+                result = (int) Math.pow(result, visit(ctx.proporcion(i)));
             } else if (operador.equals("*/")) {
-                if (operando == 0 || (result < 0 && operando % 2 == 0)) {
-                    throw new ArithmeticException();
+                int indice = visit(ctx.proporcion(i));
+                if (indice == 0) {
+                    throw new ArithmeticException("Error semántico: Índice de raíz no puede ser cero. (linea " + ctx.getStart().getLine() + ")");
                 }
-                double raiz = (result < 0)
-                        ? -Math.pow(-result, 1.0 / operando)
-                        : Math.pow(result, 1.0 / operando);
-                result = Math.toIntExact((long) raiz);
+                result = (int) Math.pow(result, 1.0 / indice);
             }
         }
         return result;
@@ -200,47 +175,46 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
     @Override
     public Integer visitProporcion(ProporcionContext ctx) {
         if (ctx.PORCION() != null) {
-            int val = Integer.parseInt(ctx.PORCION().getText());
-            System.out.println("Visitando un entero: " + val + " (Linea : " + ctx.getStart().getLine() + ")");
-            return val;
+            System.out.println("Visitando un entero: " + ctx.PORCION().getText() + " (Linea : " + ctx.getStart().getLine() + ")");
+            return Integer.parseInt(ctx.PORCION().getText());
         } else if (ctx.INGREDIENTE() != null) {
             String id = ctx.INGREDIENTE().getText();
-            if (!variables.containsKey(id)) {
-                throw new NoSuchElementException();
+            if (variables.containsKey(id)) {
+                System.out.println("Visitando una variable: " + id + " (Linea : " + ctx.getStart().getLine() + ")");
+                return variables.get(id);
+            } else {
+                throw new IllegalArgumentException("Error semántico: Variable no definida '" + id + "'. (linea " + ctx.getStart().getLine() + ")");
             }
-            System.out.println("Visitando una variable: " + id + " (Linea : " + ctx.getStart().getLine() + ")");
-            return Objects.requireNonNull(variables.get(id));
         } else if (ctx.PAR_I() != null && ctx.PAR_D() != null) {
-            System.out.println("Visitando una expresión entre paréntesis (Linea : " + ctx.getStart().getLine() + ")");
+            System.out.println("Visitando una expresión entre paréntesis" + " (Linea : " + ctx.getStart().getLine() + ")");
             return visit(ctx.calculo());
         } else if (ctx.GRAMO() != null) {
-            double d = Double.parseDouble(ctx.GRAMO().getText());
-            System.out.println("Visitando un decimal: " + d + " (Linea : " + ctx.getStart().getLine() + ")");
-            return Math.toIntExact((long) d);
+            System.out.println("Visitando un decimal: " + ctx.GRAMO().getText() + " (Linea : " + ctx.getStart().getLine() + ")");
+            return (int) Double.parseDouble(ctx.GRAMO().getText());
         } else if (ctx.VERDADERO() != null) {
             return 1;
         } else if (ctx.FALSO() != null) {
             return 0;
         }
-        throw new IllegalArgumentException();
+        return 0;
     }
 
     @Override
     public Integer visitLleva(LlevaContext ctx) {
         int resultadoIf = visit(ctx.comparar(0));
         if (resultadoIf != 0) {
-            System.out.println("Condición IF verdadera, ejecutando servilleta (Linea : " + ctx.getStart().getLine() + ")");
+            System.out.println("Condición IF verdadera, ejecutando servilleta" + " (Linea : " + ctx.getStart().getLine() + ")");
             return visit(ctx.cocina(0));
         } else {
             for (int i = 0; i < ctx.ELSEIF().size(); i++) {
                 int resultadoElseIf = visit(ctx.comparar(i + 1));
                 if (resultadoElseIf != 0) {
-                    System.out.println("Condición ELSE IF verdadera, ejecutando trapo (Linea : " + ctx.getStart().getLine() + ")");
+                    System.out.println("Condición ELSE IF verdadera, ejecutando trapo" + " (Linea : " + ctx.getStart().getLine() + ")");
                     return visit(ctx.cocina(i + 1));
                 }
             }
             if (ctx.ELSE() != null) {
-                System.out.println("Ejecutando mancha (else) (Linea : " + ctx.getStart().getLine() + ")");
+                System.out.println("Ejecutando mancha (else)" + " (Linea : " + ctx.getStart().getLine() + ")");
                 return visit(ctx.cocina(ctx.cocina().size() - 1));
             }
         }
@@ -264,14 +238,14 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
 
     @Override
     public Integer visitCicloWhile(CicloWhileContext ctx) {
-        System.out.println("Iniciando ciclo WHILE (microondas) (Linea : " + ctx.getStart().getLine() + ")");
+        System.out.println("Iniciando ciclo WHILE (microondas)" + " (Linea : " + ctx.getStart().getLine() + ")");
 
         while (visit(ctx.comparar()) != 0) {
             System.out.println("Condición verdadera");
             visit(ctx.cocina());
         }
 
-        System.out.println("Ciclo WHILE (microondas) finalizado. (Linea : " + ctx.getStart().getLine() + ")");
+        System.out.println("Ciclo WHILE (microondas) finalizado." + " (Linea : " + ctx.getStart().getLine() + ")");
         return 0;
     }
 
@@ -294,13 +268,10 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         String nombre = ctx.INGREDIENTE().getText();
 
         if (!variables.containsKey(nombre)) {
-            throw new IllegalStateException();
-        }
-        if (esTipoBooleano(tipos.get(nombre))) {
-            throw new UnsupportedOperationException();
+            throw new IllegalStateException("Error semántico: La variable '" + nombre + "' no ha sido declarada. (linea  " + ctx.getStart().getLine() + ")");
         }
 
-        int valor = Math.addExact(variables.get(nombre), 1);
+        int valor = variables.get(nombre) + 1;
         variables.put(nombre, valor);
         System.out.println("Incremento: " + nombre + " = " + valor + " (Linea : " + ctx.getStart().getLine() + ")");
 
@@ -312,24 +283,11 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         String nombre = ctx.INGREDIENTE().getText();
 
         if (!variables.containsKey(nombre)) {
-            throw new IllegalStateException();
+            throw new IllegalStateException("Error semántico: La variable '" + nombre + "' no ha sido declarada. (linea" + ctx.getStart().getLine() + ")");
         }
 
         System.out.print("Ingresa un valor para " + nombre + ": ");
-        String input = entrada.nextLine().trim();
-        int valor;
-
-        if (esTipoBooleano(tipos.get(nombre))) {
-            if (input.equalsIgnoreCase("verdadero") || input.equalsIgnoreCase("tambien") || input.equalsIgnoreCase("true") || input.equals("1")) {
-                valor = 1;
-            } else if (input.equalsIgnoreCase("falso") || input.equalsIgnoreCase("false") || input.equals("0")) {
-                valor = 0;
-            } else {
-                throw new IllegalArgumentException();
-            }
-        } else {
-            valor = Integer.parseInt(input);
-        }
+        int valor = Integer.parseInt(entrada.nextLine().trim());
 
         variables.put(nombre, valor);
         System.out.println("Lectura válida: " + nombre + " = " + valor + " (Linea : " + ctx.getStart().getLine() + ")");
