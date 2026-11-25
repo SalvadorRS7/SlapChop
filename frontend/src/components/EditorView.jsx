@@ -5,16 +5,13 @@ import {
   Loader2,
   Play,
   Plus,
-  RotateCcw,
   Terminal,
   Trash2,
-  Utensils,
 } from 'lucide-react';
 import {
   API_URL,
-  DEMO_TEST_COCI,
-  EDITOR_RECIPES,
-  INGREDIENT_PILLS,
+  EDITOR_PRESETS,
+  KEYWORD_PILLS,
 } from '../data/slapchopData.js';
 import CociCodeEditor from './CociCodeEditor.jsx';
 
@@ -23,8 +20,8 @@ export default function EditorView({
   setCode,
   stdin,
   setStdin,
-  selectedRecipeId,
-  setSelectedRecipeId,
+  selectedPresetId,
+  setSelectedPresetId,
 }) {
   const editorRef = useRef(null);
   const [isRunning, setIsRunning] = useState(false);
@@ -44,17 +41,17 @@ export default function EditorView({
       durationMs: null,
       networkError: false,
     });
-  }, [selectedRecipeId]);
+  }, [selectedPresetId]);
 
   const lineCount = useMemo(() => Math.max(1, code.split('\n').length), [code]);
 
-  const handleRecipeChange = (event) => {
+  const handlePresetChange = (event) => {
     const nextId = event.target.value;
-    setSelectedRecipeId(nextId);
-    const recipe = EDITOR_RECIPES.find((item) => item.id === nextId);
-    if (recipe) {
-      setCode(recipe.code);
-      setStdin(recipe.input);
+    setSelectedPresetId(nextId);
+    const preset = EDITOR_PRESETS.find((item) => item.id === nextId);
+    if (preset) {
+      setCode(preset.code);
+      setStdin(preset.input);
     }
   };
 
@@ -66,13 +63,6 @@ export default function EditorView({
       durationMs: null,
       networkError: false,
     });
-  };
-
-  const handleRestoreDemo = () => {
-    setSelectedRecipeId('demo-test');
-    setCode(DEMO_TEST_COCI);
-    setStdin('');
-    handleClear();
   };
 
   const handleInsertPill = (snippet) => {
@@ -120,7 +110,7 @@ export default function EditorView({
       setResult({
         hasRun: true,
         output: '',
-        error: `No pudimos conectarnos con el servidor Java en ${API_URL}. Asegúrate de que esté encendido. (${err.message})`,
+        error: `No se pudo conectar con ${API_URL}. (${err.message})`,
         durationMs: Math.round(performance.now() - started),
         networkError: true,
       });
@@ -133,111 +123,90 @@ export default function EditorView({
   const isSuccess = result.hasRun && result.error.length === 0;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Barra amigable superior */}
-      <div className="soft-card-shadow mb-5 rounded-2xl border border-[#EFE6DD] bg-white p-4 sm:p-5">
-        <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFF5F2] text-[#E85D3F]">
-                <Utensils className="h-4 w-4" />
-              </span>
-              <span className="font-display text-lg font-extrabold text-[#1E1B18]">
-                Estación de Código
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <div className="overflow-hidden rounded-xl border border-[#E6EBF1] bg-white shadow-xs">
+        {/* Barra superior compacta del workbench */}
+        <div className="border-b border-[#E6EBF1] bg-white px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <select
+                aria-label="Seleccionar receta de ejemplo"
+                value={selectedPresetId}
+                onChange={handlePresetChange}
+                className="rounded-lg border border-[#E6EBF1] bg-[#F6F9FC] px-3 py-1.5 text-xs font-semibold text-[#0A2540] focus:border-[#0284C7] focus:outline-none sm:text-sm"
+              >
+                {EDITOR_PRESETS.map((preset) => (
+                  <option key={preset.id} value={preset.id}>
+                    {preset.label}
+                  </option>
+                ))}
+                {selectedPresetId === 'personalizado' && (
+                  <option value="personalizado">Código cargado</option>
+                )}
+              </select>
+
+              <span className="hidden font-mono text-xs text-[#64748B] sm:inline">
+                {lineCount} líneas • Ctrl+Enter
               </span>
             </div>
 
-            <select
-              aria-label="Seleccionar receta"
-              value={selectedRecipeId}
-              onChange={handleRecipeChange}
-              className="rounded-xl border border-[#E3D7CB] bg-[#FFFDF9] px-3 py-2 text-xs font-semibold text-[#1E1B18] focus:border-[#E85D3F] focus:outline-none sm:text-sm"
-            >
-              {EDITOR_RECIPES.map((recipe) => (
-                <option key={recipe.id} value={recipe.id}>
-                  {recipe.label}
-                </option>
-              ))}
-              {selectedRecipeId === 'personalizado' && (
-                <option value="personalizado">Ejemplo cargado desde Tutorial / Glosario</option>
-              )}
-            </select>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleClear}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6EBF1] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#425466] transition-colors hover:bg-[#F6F9FC] hover:text-[#0A2540]"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Limpiar
+              </button>
+
+              <button
+                type="button"
+                onClick={handleRun}
+                disabled={isRunning}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#E85D3F] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#D14A2D] disabled:opacity-60"
+              >
+                {isRunning ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Ejecutando...
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    Ejecutar (Ctrl+Enter)
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleRestoreDemo}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E3D7CB] bg-white px-4 py-2 text-xs font-semibold text-[#5C534A] transition-colors hover:bg-[#FAF4EE] sm:text-sm"
-            >
-              <RotateCcw className="h-4 w-4" />
-              Restaurar Demo
-            </button>
-
-            <button
-              type="button"
-              onClick={handleClear}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E3D7CB] bg-white px-4 py-2 text-xs font-semibold text-[#5C534A] transition-colors hover:bg-[#FAF4EE] sm:text-sm"
-            >
-              <Trash2 className="h-4 w-4" />
-              Limpiar
-            </button>
-
-            <button
-              type="button"
-              onClick={handleRun}
-              disabled={isRunning}
-              className="inline-flex items-center gap-2 rounded-full bg-[#E85D3F] px-5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#D14A2D] disabled:opacity-60 sm:text-sm"
-            >
-              {isRunning ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Cocinando...
-                </>
-              ) : (
-                <>
-                  <Play className="h-4 w-4 fill-current" />
-                  Ejecutar Código
-                </>
-              )}
-            </button>
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#E6EBF1] pt-3">
+            <span className="mr-1 font-mono text-[11px] font-semibold text-[#64748B]">
+              Insertar:
+            </span>
+            {KEYWORD_PILLS.map((pill) => (
+              <button
+                key={pill.label}
+                type="button"
+                title={pill.hint}
+                onClick={() => handleInsertPill(pill.snippet)}
+                className="inline-flex items-center gap-1 rounded-md border border-[#E6EBF1] bg-[#F6F9FC] px-2.5 py-1 font-mono text-xs font-medium text-[#0A2540] transition-colors hover:border-[#0284C7] hover:text-[#0284C7]"
+              >
+                <Plus className="h-3 w-3 opacity-60" />
+                {pill.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Botones de inserción rápida */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#F4ECE3] pt-3.5">
-          <span className="text-xs font-bold text-[#756A60]">Insertar ingrediente:</span>
-          {INGREDIENT_PILLS.map((pill) => (
-            <button
-              key={pill.label}
-              type="button"
-              title={pill.title}
-              onClick={() => handleInsertPill(pill.snippet)}
-              className="inline-flex items-center gap-1 rounded-full border border-[#EFE6DD] bg-[#FFFDF9] px-3 py-1 font-mono text-xs font-semibold text-[#1E1B18] transition-colors hover:border-[#E85D3F]/50 hover:bg-[#FFF5F2] hover:text-[#E85D3F]"
-            >
-              <Plus className="h-3 w-3 opacity-70" />
-              {pill.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Área principal: Editor + Entrada a la izquierda, Consola a la derecha */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="flex flex-col gap-5 lg:col-span-7">
-          <div className="soft-card-shadow overflow-hidden rounded-2xl border border-[#2B3344] bg-[#1E2430]">
-            <div className="flex items-center justify-between border-b border-[#2B3344] bg-[#171C26] px-4 py-2.5">
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#E85D3F]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#16A34A]" />
-                <span className="ml-1.5 font-mono text-xs font-semibold text-[#E2E8F0]">
-                  receta.coci
-                </span>
-              </div>
-              <span className="text-xs text-[#94A3B8]">
-                {lineCount} líneas • Ctrl+Enter para ejecutar
-              </span>
+        {/* Workspace dividido con bordes hairline 1px */}
+        <div className="grid grid-cols-1 divide-y divide-[#E6EBF1] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+          {/* Izquierda: Editor .coci oscuro #0A2540 */}
+          <div className="flex flex-col bg-[#0A2540] lg:col-span-7">
+            <div className="flex items-center justify-between border-b border-white/10 bg-[#071A2E] px-4 py-2 font-mono text-[11px] text-[#94A3B8]">
+              <span>receta.coci</span>
+              <span>UTF-8 • slapchop.g4</span>
             </div>
 
             <CociCodeEditor
@@ -246,123 +215,97 @@ export default function EditorView({
               onChange={setCode}
               onRun={handleRun}
               ariaLabel="Editor de código SlapChop"
-              minHeightClass="min-h-[380px] h-[380px]"
+              minHeightClass="min-h-[470px] h-[470px]"
             />
           </div>
 
-          <div className="soft-card-shadow overflow-hidden rounded-2xl border border-[#EFE6DD] bg-white">
-            <div className="flex items-center justify-between border-b border-[#F4ECE3] bg-[#FFF9F4] px-4 py-2.5">
-              <label htmlFor="entrada-datos" className="text-xs font-bold text-[#1E1B18]">
-                Entrada de Datos (para{' '}
-                <code className="font-mono text-[#E85D3F]">ponsarten()</code>)
-              </label>
-              <span className="text-xs text-[#756A60]">Opcional • Un valor por línea</span>
-            </div>
-            <textarea
-              id="entrada-datos"
-              rows={3}
-              value={stdin}
-              onChange={(e) => setStdin(e.target.value)}
-              spellCheck={false}
-              placeholder="Escribe aquí los valores que leerá tu receta (por ejemplo: 21)"
-              className="w-full resize-y bg-white p-3.5 font-mono text-xs text-[#1E1B18] placeholder-[#9E9286] focus:outline-none sm:text-sm"
-            />
-          </div>
-        </div>
-
-        {/* Consola de Resultados luminosa y clara */}
-        <div className="lg:col-span-5">
-          <div className="soft-card-shadow flex h-full min-h-[480px] flex-col overflow-hidden rounded-2xl border border-[#EFE6DD] bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE6DD] bg-[#FFF9F4] px-4 py-3">
-              <div className="flex items-center gap-2">
-                <Terminal className="h-4 w-4 text-[#E85D3F]" />
-                <span className="font-display text-sm font-bold text-[#1E1B18]">
-                  Consola de Resultados
+          {/* Derecha: Consola #0F172A + Entrada Estándar */}
+          <div className="flex flex-col bg-white lg:col-span-5">
+            <div className="flex flex-1 flex-col bg-[#0F172A] text-white">
+              <div className="flex items-center justify-between border-b border-white/10 bg-[#0A2540] px-4 py-2 font-mono text-[11px]">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#E2E8F0]">
+                  <Terminal className="h-3.5 w-3.5 text-[#38BDF8]" />
+                  Consola
                 </span>
+
+                <div className="flex items-center gap-2">
+                  {result.durationMs !== null && (
+                    <span className="text-[#94A3B8]">{result.durationMs} ms</span>
+                  )}
+                  {isRunning ? (
+                    <span className="text-[#FBBF24]">Ejecutando...</span>
+                  ) : hasError ? (
+                    <span className="inline-flex items-center gap-1 font-semibold text-red-400">
+                      <AlertCircle className="h-3 w-3" />
+                      {result.networkError ? 'Sin conexión' : 'Error'}
+                    </span>
+                  ) : isSuccess ? (
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#16A34A]">
+                      <CheckCircle2 className="h-3 w-3" />
+                      200 OK
+                    </span>
+                  ) : (
+                    <span className="text-[#64748B]">Listo</span>
+                  )}
+                </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                {result.durationMs !== null && (
-                  <span className="font-mono text-xs text-[#756A60]">
-                    {result.durationMs} ms
-                  </span>
+              <div className="navy-scroll min-h-[290px] flex-1 space-y-3 overflow-y-auto p-4 font-mono text-xs">
+                {!result.hasRun && !isRunning && (
+                  <p className="text-[#64748B]">
+                    Pulsa &laquo;Ejecutar&raquo; para analizar y ejecutar tu receta en el servidor
+                    Java.
+                  </p>
                 )}
 
-                {isRunning ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-bold text-[#B45309]">
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                    Cocinando
-                  </span>
-                ) : hasError ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700">
-                    <AlertCircle className="h-3.5 w-3.5" />
-                    {result.networkError ? 'Sin conexión' : 'Revisemos un error'}
-                  </span>
-                ) : isSuccess ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-bold text-[#15803D]">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    ¡Ejecución exitosa!
-                  </span>
-                ) : (
-                  <span className="rounded-full bg-[#F5EDE4] px-2.5 py-0.5 text-xs font-semibold text-[#5C534A]">
-                    Listo para ejecutar
-                  </span>
+                {(result.output.length > 0 || isSuccess) && (
+                  <section aria-label="Salida estándar" className="space-y-1.5">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#16A34A]">
+                      Salida estándar (System.out)
+                    </p>
+                    <pre className="whitespace-pre-wrap break-words rounded border border-white/10 bg-[#0A2540] p-3 leading-relaxed text-[#34D399]">
+                      {result.output.length > 0
+                        ? result.output
+                        : '(El programa finalizó sin imprimir líneas)'}
+                    </pre>
+                  </section>
+                )}
+
+                {hasError && (
+                  <section
+                    aria-label="Diagnóstico de error"
+                    role="alert"
+                    className="space-y-1.5 rounded border border-red-500/40 bg-red-950/40 p-3"
+                  >
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-red-300">
+                      {result.networkError
+                        ? 'Error de conexión'
+                        : 'Error ANTLR4 / Ejecución'}
+                    </p>
+                    <pre className="whitespace-pre-wrap break-words leading-relaxed text-red-200">
+                      {result.error}
+                    </pre>
+                  </section>
                 )}
               </div>
             </div>
 
-            <div className="flex-1 space-y-4 overflow-y-auto p-4">
-              {!result.hasRun && !isRunning && (
-                <div className="flex h-full min-h-[320px] flex-col items-center justify-center text-center text-[#756A60]">
-                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF5F2] text-[#E85D3F]">
-                    <Play className="h-5 w-5 fill-current" />
-                  </div>
-                  <p className="text-sm font-bold text-[#1E1B18]">
-                    ¡Tu consola está lista!
-                  </p>
-                  <p className="mt-1 max-w-xs text-xs leading-relaxed">
-                    Haz clic en <strong>Ejecutar Código</strong> para enviar tu receta al
-                    intérprete en Java y ver aquí el resultado.
-                  </p>
-                </div>
-              )}
-
-              {(result.output.length > 0 || isSuccess) && (
-                <section aria-label="Salida del programa" className="space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#16A34A]">
-                    <CheckCircle2 className="h-4 w-4" />
-                    Salida del programa
-                  </div>
-                  <pre className="max-h-[320px] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] p-3.5 font-mono text-xs leading-relaxed text-[#14532D]">
-                    {result.output.length > 0
-                      ? result.output
-                      : '(Tu programa terminó correctamente sin imprimir líneas en pantalla)'}
-                  </pre>
-                </section>
-              )}
-
-              {hasError && (
-                <section
-                  aria-label="Detalle del error"
-                  role="alert"
-                  className="space-y-2 rounded-xl border border-red-200 bg-red-50 p-4"
-                >
-                  <div className="flex items-center gap-2 text-xs font-bold text-red-700">
-                    <AlertCircle className="h-4 w-4 shrink-0" />
-                    {result.networkError
-                      ? 'No pudimos conectar con el servidor Java'
-                      : 'Encontramos un error al analizar o ejecutar tu receta'}
-                  </div>
-                  <p className="text-xs text-red-700/90">
-                    {result.networkError
-                      ? 'Revisa que el backend siga encendido en http://localhost:8080.'
-                      : 'Revisa la línea indicada (por ejemplo, si falta un $ al final de una instrucción):'}
-                  </p>
-                  <pre className="whitespace-pre-wrap break-words rounded-lg border border-red-200 bg-white p-3 font-mono text-xs leading-relaxed text-red-800">
-                    {result.error}
-                  </pre>
-                </section>
-              )}
+            <div className="border-t border-[#E6EBF1] bg-[#F6F9FC] p-4">
+              <label
+                htmlFor="editor-stdin"
+                className="mb-1.5 block text-xs font-semibold text-[#0A2540]"
+              >
+                Entrada Estándar (<code className="font-mono text-[#0284C7]">ponsarten()</code>)
+              </label>
+              <textarea
+                id="editor-stdin"
+                rows={3}
+                value={stdin}
+                onChange={(e) => setStdin(e.target.value)}
+                spellCheck={false}
+                placeholder="Valores opcionales separados por línea (ej. 21)"
+                className="w-full resize-none rounded-lg border border-[#E6EBF1] bg-white p-2.5 font-mono text-xs text-[#0A2540] placeholder-[#94A3B8] focus:border-[#0284C7] focus:outline-none"
+              />
             </div>
           </div>
         </div>

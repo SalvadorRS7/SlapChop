@@ -27,171 +27,234 @@ servir #> a $
 
 export const HERO_RECIPES = [
   {
-    id: 'hola',
-    label: 'Hola Mundo',
-    filename: 'hola_mundo.coci',
-    code: `---E Mi primer platillo en SlapChop
-porcion porciones --> 4 $
-servir #> "¡Hola, mundo culinario!" $
-servir #> porciones $`,
+    id: 'variables',
+    label: 'Variables',
+    filename: 'variables.coci',
+    code: `---E Declaración y cálculo aritmético
+porcion a --> 10 $
+cebolla listo --> tambien $
+a --> (a + 5) * 2 $
+servir #> a $
+servir #> listo $`,
   },
   {
-    id: 'decisiones',
-    label: 'Decisiones con Servilleta',
-    filename: 'decisiones.coci',
-    code: `---E Elegir segun la temperatura
+    id: 'servilleta',
+    label: 'Servilleta (If)',
+    filename: 'servilleta.coci',
+    code: `---E Control condicional de temperatura
 porcion temp --> 85 $
 
 # temp trigliceridos 80 ! servilleta {
-  servir #> "¡Platillo listo para servir!" $
+  servir #> "Listo para servir" $
 } # temp fideo 60 ! trapo {
-  servir #> "A fuego medio" $
+  servir #> "Fuego medio" $
 } mancha {
-  servir #> "Falta un poco mas" $
+  servir #> "Falta coccion" $
 }`,
   },
   {
-    id: 'ciclo',
-    label: 'Ciclo Guisar',
-    filename: 'ciclo_guisar.coci',
-    code: `---E Repetir pasos con el ciclo guisar
-# porcion paso --> 1 $ paso pepino 3 $ paso ++ guisar ! {
-  servir #> paso $
+    id: 'guisar',
+    label: 'Guisar (For)',
+    filename: 'guisar.coci',
+    code: `---E Iteración controlada con guisar
+# porcion i --> 0 $ i colesterol 3 $ i ++ guisar ! {
+  servir #> i $
 }
-servir #> "¡Receta terminada!" $`,
+servir #> "Receta terminada" $`,
   },
 ];
 
-export const WHY_PILLARS = [
+export const LANGUAGE_PILLARS = [
   {
-    id: 'receta',
-    title: 'Sintaxis que se lee como receta',
-    description:
-      'En lugar de símbolos fríos, declaras porciones, decides con servilleta y repites pasos al guisar. Aprender lógica se siente natural desde el minuto uno.',
-    tone: 'coral',
-  },
-  {
-    id: 'compilador',
-    title: 'Compilador real en Java + ANTLR4',
-    description:
-      'No es una simulación: cada receta viaja al analizador léxico, al parser generado con slapchop.g4 y al visitante real en Java.',
-    tone: 'saffron',
-  },
-  {
-    id: 'jugando',
-    title: 'Pensado para aprender jugando',
-    description:
-      'Lee lecciones paso a paso, prueba cada ejemplo con un clic en el Editor y recibe mensajes claros tanto cuando todo sale bien como cuando falta un $.',
-    tone: 'basil',
-  },
-];
-
-export const CHEF_GLOSSARY = [
-  {
-    id: 'porcion',
-    keyword: 'porcion',
-    meaning: 'Número entero',
-    description: 'Guarda cantidades enteras para contar ingredientes, puntajes o edades.',
-    exampleLine: 'porcion platos --> 4 $',
-    snippet: `porcion platos --> 4 $\nservir #> platos $`,
+    id: 'porciones',
+    number: '1',
+    title: 'Porciones y Tipos',
+    shortTag: 'porcion • cebolla',
+    explanation:
+      'Declara variables usando tipos culinarios y asigna valores con la flecha -->. Cada instrucción simple finaliza con el delimitador $.',
+    comparisons: [
+      { coci: 'porcion a --> 10 $', standard: 'int a = 10;' },
+      { coci: 'cebolla ok --> tambien $', standard: 'boolean ok = true;' },
+      { coci: 'gramo peso --> 2.5 $', standard: 'float peso = 2.5;' },
+      { coci: '---E comentario', standard: '// comentario' },
+    ],
+    code: `porcion platos --> 4 $\ncebolla activo --> tambien $\nservir #> platos $`,
     sampleInput: '',
-    iconType: 'bowl',
   },
   {
-    id: 'cebolla',
-    keyword: 'cebolla',
-    meaning: 'Booleano (tambien / tamal)',
-    description: 'Almacena verdadero (tambien) o falso (tamal) para tomar decisiones.',
-    exampleLine: 'cebolla listo --> tambien $',
-    snippet: `cebolla listo --> tambien $\ncebolla frio --> tamal $\nservir #> listo $`,
+    id: 'servilleta',
+    number: '2',
+    title: 'Decisiones con Servilleta',
+    shortTag: 'servilleta • trapo • mancha',
+    explanation:
+      'Delimita cada comparación entre # y ! para evaluar ramas condicionales encadenadas mediante servilleta, trapo y mancha.',
+    comparisons: [
+      { coci: '# a trigliceridos 20 ! servilleta', standard: 'if (a > 20)' },
+      { coci: '# a fideo 10 ! trapo', standard: 'else if (a >= 10)' },
+      { coci: 'mancha { ... }', standard: 'else { ... }' },
+    ],
+    code: `porcion temp --> 85 $\n# temp trigliceridos 80 ! servilleta {\n  servir #> "Listo para servir" $\n} mancha {\n  servir #> "Falta coccion" $\n}`,
     sampleInput: '',
-    iconType: 'leaf',
   },
   {
-    id: 'decisiones',
-    keyword: 'servilleta / trapo / mancha',
-    meaning: 'si / si no, si / si no',
-    description: 'Elige qué bloque de código cocinar según se cumpla o no una comparación.',
-    exampleLine: '# temp trigliceridos 80 ! servilleta { ... }',
-    snippet: `porcion temp --> 85 $\n# temp trigliceridos 80 ! servilleta {\n  servir #> "Listo para servir" $\n} mancha {\n  servir #> "Falta calentar" $\n}`,
+    id: 'guisar',
+    number: '3',
+    title: 'Ciclos con Guisar',
+    shortTag: 'guisar • microondas',
+    explanation:
+      'Automatiza repeticiones con guisar (for) o microondas (while). El delimitador ! cierra la cabecera del ciclo justo antes de abrir el bloque.',
+    comparisons: [
+      {
+        coci: '# porcion i --> 0 $ i colesterol 3 $ i ++ guisar !',
+        standard: 'for (int i = 0; i < 3; i++)',
+      },
+      { coci: '# n colesterol 3 microondas !', standard: 'while (n < 3)' },
+      { coci: 'n ++ $', standard: 'n++;' },
+    ],
+    code: `# porcion i --> 0 $ i colesterol 3 $ i ++ guisar ! {\n  servir #> i $\n}`,
     sampleInput: '',
-    iconType: 'flame',
   },
   {
-    id: 'ciclos',
-    keyword: 'guisar / microondas',
-    meaning: 'Ciclos (for y while)',
-    description: 'Repite acciones automáticamente mientras una condición siga siendo cierta.',
-    exampleLine: '# porcion i --> 0 $ i colesterol 3 $ i ++ guisar ! { ... }',
-    snippet: `# porcion i --> 1 $ i pepino 3 $ i ++ guisar ! {\n  servir #> i $\n}`,
-    sampleInput: '',
-    iconType: 'pot',
-  },
-  {
-    id: 'servir',
-    keyword: 'servir #>',
-    meaning: 'Imprimir en pantalla',
-    description: 'Muestra resultados numéricos o mensajes de texto directo en la consola.',
-    exampleLine: 'servir #> "¡Buen provecho!" $',
-    snippet: `porcion total --> 10 + 5 $\nservir #> "¡Buen provecho!" $\nservir #> total $`,
-    sampleInput: '',
-    iconType: 'utensil',
-  },
-  {
-    id: 'ponsarten',
-    keyword: 'ponsarten()',
-    meaning: 'Leer entrada del usuario',
-    description: 'Pide un dato desde la Entrada de Datos y lo guarda con <# en una variable.',
-    exampleLine: 'edad <# ponsarten() $',
-    snippet: `porcion edad --> 0 $\nedad <# ponsarten() $\nservir #> edad $`,
+    id: 'io',
+    number: '4',
+    title: 'Entrada y Salida',
+    shortTag: 'servir #> • <# ponsarten()',
+    explanation:
+      'Imprime expresiones numéricas o cadenas literales con servir #>, y captura datos desde Entrada Estándar hacia variables declaradas con <# ponsarten().',
+    comparisons: [
+      { coci: 'servir #> total $', standard: 'System.out.println(total);' },
+      { coci: 'servir #> "Hola" $', standard: 'System.out.println("Hola");' },
+      { coci: 'edad <# ponsarten() $', standard: 'edad = scanner.nextInt();' },
+    ],
+    code: `porcion edad --> 0 $\nedad <# ponsarten() $\nservir #> "Edad recibida:" $\nservir #> edad $`,
     sampleInput: '21\n',
-    iconType: 'pan',
+  },
+  {
+    id: 'arquitectura',
+    number: '5',
+    title: 'Arquitectura ANTLR4 + Visitor',
+    shortTag: 'slapchop.g4 • Java',
+    explanation:
+      'Cada archivo .coci pasa por slapchopLexer y slapchopParser hasta EOF, y después slapchopCustomVisitor verifica tipos, declaraciones únicas y aritmética segura.',
+    comparisons: [
+      { coci: 'slapchop.g4', standard: 'Gramática ANTLR 4.9.2' },
+      { coci: 'BaseErrorListener', standard: 'Captura errores léxicos y sintácticos' },
+      { coci: 'slapchopCustomVisitor', standard: 'Evalúa AST y captura System.out' },
+    ],
+    code: `porcion base --> 10 $\nporcion total --> (base + 5) * 2 $\nservir #> total $`,
+    sampleInput: '',
   },
 ];
 
-export const TUTORIAL_LESSONS = [
+export const PIPELINE_RUNNABLE_CODE = `porcion total --> 10 + 5 $\nservir #> total $`;
+
+export const PIPELINE_STEPS = [
+  {
+    id: 'codigo',
+    step: '1',
+    title: 'Código .coci',
+    subtitle: 'CharStream',
+    badge: 'Entrada UTF-8',
+    explanation:
+      'El servidor HTTP recibe el código fuente en UTF-8 y lo entrega a CharStreams.fromString(code) para iniciar el análisis desde el primer carácter hasta EOF.',
+    lines: [
+      'Fuente recibida: porcion total --> 10 + 5 $',
+      'Codificación: UTF-8 • Regla raíz: programa : cocina EOF ;',
+    ],
+    codeView: `porcion total --> 10 + 5 $`,
+  },
+  {
+    id: 'lexer',
+    step: '2',
+    title: 'Lexer ANTLR4',
+    subtitle: 'slapchopLexer',
+    badge: 'CommonTokenStream',
+    explanation:
+      'slapchopLexer agrupa el texto en tokens tipados según las reglas de slapchop.g4, omite espacios y comentarios (---E), y reporta símbolos inválidos al instante.',
+    tokens: [
+      { lexeme: 'porcion', type: 'ENTERO' },
+      { lexeme: 'total', type: 'INGREDIENTE' },
+      { lexeme: '-->', type: 'OP_ASIGNAR' },
+      { lexeme: '10', type: 'PORCION' },
+      { lexeme: '+', type: 'OP_SUM' },
+      { lexeme: '5', type: 'PORCION' },
+      { lexeme: '$', type: 'PUN_COM' },
+    ],
+  },
+  {
+    id: 'parser',
+    step: '3',
+    title: 'Parser AST',
+    subtitle: 'slapchopParser',
+    badge: 'ProgramaContext',
+    explanation:
+      'slapchopParser construye el árbol sintáctico (AST) validando que la declaración cumpla agregar PUN_COM y respetando la precedencia entre suma y multiplicación.',
+    lines: [
+      'programa -> cocina EOF',
+      ' └─ ingrediente -> agregar PUN_COM ($)',
+      '     ├─ cantidad: ENTERO (porcion)',
+      '     ├─ INGREDIENTE: total',
+      '     ├─ OP_ASIGNAR: -->',
+      '     └─ calculo: alimento(10) + alimento(5)',
+    ],
+  },
+  {
+    id: 'visitor',
+    step: '4',
+    title: 'Visitor Java',
+    subtitle: 'slapchopCustomVisitor',
+    badge: 'JSON { output, error }',
+    explanation:
+      'visitAgregar() valida que total no esté duplicada, suma 10 + 5 mediante Math.addExact(10, 5), almacena total = 15 en la tabla de símbolos e imprime en System.out.',
+    lines: [
+      'variables.put("total", 15);  tipos.put("total", "porcion");',
+      'System.out -> Cocina visitada (Linea : 1)',
+      'System.out -> Declaración válida: porcion total = 15 (Linea : 1)',
+    ],
+  },
+];
+
+export const TUTORIAL_CHAPTERS = [
   {
     id: 'sintaxis-basica',
     number: '01',
-    title: 'Sintaxis básica: el orden en la cocina',
-    encouragement: '¡Empecemos por lo más sencillo! Así se escribe cualquier receta .coci.',
-    explanation:
-      'Todo archivo de SlapChop termina en .coci. Cada instrucción simple se cierra con el símbolo $ (como el punto y coma en otros lenguajes). Si quieres dejar notas para ti o tu equipo, empieza la línea con ---E.',
-    calloutBadges: [
-      { symbol: '$', meaning: 'Cierra cada instrucción simple' },
-      { symbol: '---E', meaning: 'Comentario de una sola línea' },
-      { symbol: '{ ... }', meaning: 'Agrupa instrucciones (no lleva $ al final)' },
+    title: 'Sintaxis básica',
+    summary:
+      'Todo programa SlapChop usa la extensión .coci y se analiza por completo hasta EOF. Las sentencias simples terminan en $, mientras los bloques con llaves { ... } no lo llevan.',
+    syntaxRows: [
+      { symbol: '$', role: 'Terminador obligatorio de sentencia simple (PUN_COM)' },
+      { symbol: '---E texto', role: 'Comentario de una sola línea omitido por el lexer' },
+      { symbol: '{ ... }', role: 'Delimitador de bloque cocina en decisiones y ciclos' },
     ],
     code: `---E Mi primera receta en SlapChop
 porcion ingredientes --> 3 $
-servir #> "¡Cocina lista!" $
+servir #> "Cocina lista" $
 servir #> ingredientes $`,
     sampleInput: '',
   },
   {
     id: 'tipos-variables',
     number: '02',
-    title: 'Tipos de datos y variables',
-    encouragement: 'Las variables son frascos etiquetados donde guardas tus ingredientes.',
-    explanation:
-      'Para crear una variable escribes su tipo seguido del nombre. Si no le das un valor inicial (porcion total $), SlapChop la empieza en 0 automáticamente. Para valores lógicos usa cebolla con tambien (verdadero) o tamal (falso).',
-    calloutBadges: [
-      { symbol: 'porcion', meaning: 'Número entero' },
-      { symbol: 'cebolla', meaning: 'Booleano: tambien o tamal' },
-      { symbol: 'gramo', meaning: 'Número decimal' },
+    title: 'Tipos y variables',
+    summary:
+      'Declara variables con un tipo culinario y un identificador válido. Si omites --> valor, la variable se inicializa automáticamente en 0. Las booleanas usan cebolla con tambien o tamal.',
+    syntaxRows: [
+      { symbol: 'porcion', role: 'Entero (ej. porcion edad --> 25 $)' },
+      { symbol: 'cebolla', role: 'Booleano: tambien (1) o tamal (0)' },
+      { symbol: 'gramo', role: 'Literal decimal (truncado a entero en el visitor)' },
     ],
-    table: {
-      headers: ['Tipo en SlapChop', 'Qué representa', 'Ejemplo rápido'],
+    referenceTable: {
+      headers: ['Palabra clave', 'Tipo en slapchop.g4', 'Ejemplo'],
       rows: [
-        ['porcion', 'Número entero', 'porcion edad --> 25 $'],
-        ['gramo', 'Número decimal', 'gramo peso --> 12.5 $'],
-        ['cebolla', 'Booleano (tambien / tamal)', 'cebolla activo --> tambien $'],
-        ['charal', 'Carácter individual', 'charal inicial $'],
-        ['receta', 'Texto (impresión con servir #>)', 'servir #> "Hola chef" $'],
+        ['porcion', 'ENTERO', 'porcion edad --> 25 $'],
+        ['gramo', 'FLOAT', 'gramo peso --> 12.5 $'],
+        ['cebolla', 'BOOL', 'cebolla activo --> tambien $'],
+        ['charal', 'CHAR', 'charal inicial $'],
+        ['receta', 'CADENA (servir #>)', 'servir #> "Hola chef" $'],
       ],
     },
-    tip: 'Consejo útil: en esta versión del intérprete, las variables guardan números enteros (los decimales gramo se redondean hacia abajo y los booleanos valen 1 o 0), mientras que los textos entre comillas se imprimen directo con servir #>.',
-    code: `---E Guardando ingredientes en variables
+    note: 'En slapchopCustomVisitor, las variables se almacenan en HashMap<String, Integer> y las cadenas "..." se imprimen directamente con servir #>.',
+    code: `---E Declaración de variables
 porcion platos --> 4 $
 porcion reserva $
 gramo medida --> 3.8 $
@@ -204,22 +267,21 @@ servir #> caliente $`,
     sampleInput: '',
   },
   {
-    id: 'asignacion-operadores',
+    id: 'asignaciones-operadores',
     number: '03',
-    title: 'Asignación y operadores',
-    encouragement: '¡Hora de mezclar y comparar tus valores!',
-    explanation:
-      'La flecha --> guarda un valor nuevo en una variable. Si quieres sumar 1 rápido a un contador numérico usa ++. Y para comparar dos valores, SlapChop te da palabras muy fáciles de recordar.',
-    calloutBadges: [
-      { symbol: '-->', meaning: 'Asigna un valor a la variable' },
-      { symbol: '++', meaning: 'Suma 1 a una variable numérica' },
-      { symbol: 'trigliceridos / colesterol', meaning: 'Mayor que (>) y menor que (<)' },
+    title: 'Asignaciones y operadores',
+    summary:
+      'Reasigna una variable declarada con -->, incrementa contadores numéricos con ++ y evalúa comparaciones mediante palabras reservadas relacionales.',
+    syntaxRows: [
+      { symbol: '-->', role: 'Operador de asignación (OP_ASIGNAR)' },
+      { symbol: '++', role: 'Incremento entero (+1) con Math.addExact' },
+      { symbol: 'trigliceridos / colesterol', role: 'Mayor que (>) y menor que (<)' },
     ],
-    table: {
-      headers: ['Símbolo', 'Significado', 'Ejemplo'],
+    referenceTable: {
+      headers: ['Operador', 'Significado', 'Ejemplo'],
       rows: [
-        ['-->', 'Asignar (=)', 'puntos --> 15 $'],
-        ['++', 'Sumar 1', 'puntos ++ $'],
+        ['-->', 'Asignación (=)', 'puntos --> 15 $'],
+        ['++', 'Incremento (+1)', 'puntos ++ $'],
         ['trigliceridos', 'Mayor que (>)', 'a trigliceridos 10'],
         ['colesterol', 'Menor que (<)', 'a colesterol 10'],
         ['<-->', 'Igual a (==)', 'a <--> 10'],
@@ -228,7 +290,7 @@ servir #> caliente $`,
         ['aceituna', 'Diferente de (!=)', 'a aceituna 10'],
       ],
     },
-    code: `---E Cambiando valores y comparando
+    code: `---E Asignación, incremento y comparación
 porcion puntos --> 10 $
 puntos --> 15 $
 puntos ++ $
@@ -241,16 +303,15 @@ servir #> aprobado $`,
   {
     id: 'expresiones',
     number: '04',
-    title: 'Expresiones aritméticas y lógicas',
-    encouragement: 'Calcula porciones exactas respetando el orden matemático.',
-    explanation:
-      'Puedes sumar (+), restar (-), multiplicar (*), dividir (/), elevar a una potencia (^) y calcular raíces (*/). Usa paréntesis ( ) siempre que quieras que una suma o resta se resuelva primero.',
-    calloutBadges: [
-      { symbol: '^', meaning: 'Potencia (ej. 2 ^ 5 = 32)' },
-      { symbol: '*/', meaning: 'Raíz n-ésima (ej. 27 */ 3 = 3)' },
-      { symbol: '( ... )', meaning: 'Se evalúa primero' },
+    title: 'Expresiones',
+    summary:
+      'La jerarquía de reglas calculo → alimento → racion → proporcion aplica precedencia matemática estándar e incluye potencia (^), raíz n-ésima (*/) y agrupación con paréntesis.',
+    syntaxRows: [
+      { symbol: '^  y  */', role: 'Mayor precedencia aritmética (potencia y raíz)' },
+      { symbol: '*  y  /', role: 'Multiplicación y división entera' },
+      { symbol: '( ... )', role: 'Agrupación prioritaria en proporcion' },
     ],
-    code: `---E Operaciones y parentesis
+    code: `---E Precedencia y expresiones
 porcion x --> 4 $
 porcion resultado --> (x + 2) * 3 - 8 / 2 $
 porcion potencia --> 2 ^ 5 $
@@ -266,16 +327,15 @@ servir #> esGrande $`,
   {
     id: 'decisiones',
     number: '05',
-    title: 'Decisiones: servilleta, trapo y mancha',
-    encouragement: 'Haz que tu programa elija el mejor camino según los datos.',
-    explanation:
-      'Encierra la condición entre # y ! antes de escribir servilleta (si). Si quieres comprobar otras opciones, agrega ramas con trapo (si no, si), y usa mancha (si no) para el caso final.',
-    calloutBadges: [
-      { symbol: '# ... !', meaning: 'Envuelve la condición' },
-      { symbol: 'servilleta', meaning: 'Bloque principal (if)' },
-      { symbol: 'trapo / mancha', meaning: 'Opciones alternativas (else if / else)' },
+    title: 'Decisiones',
+    summary:
+      'Las estructuras condicionales envuelven la comparación entre # y ! antes de servilleta (if), permiten ramas encadenadas con trapo (else if) y un respaldo opcional con mancha (else).',
+    syntaxRows: [
+      { symbol: '# ... !', role: 'Delimitadores GATO y TERMINA de la condición' },
+      { symbol: 'servilleta', role: 'Rama principal (if)' },
+      { symbol: 'trapo / mancha', role: 'Ramas alternativas (else if / else)' },
     ],
-    code: `---E Elegir un mensaje segun la temperatura
+    code: `---E Decisiones con servilleta, trapo y mancha
 porcion temperatura --> 75 $
 
 # temperatura trigliceridos 90 ! servilleta {
@@ -290,23 +350,22 @@ porcion temperatura --> 75 $
   {
     id: 'ciclos',
     number: '06',
-    title: 'Ciclos: microondas y guisar',
-    encouragement: 'Repite pasos sin copiar y pegar el mismo código una y otra vez.',
-    explanation:
-      'Usa microondas para repetir mientras una condición se cumpla (while), o guisar cuando ya sabes cuántas vueltas quieres dar (for). Fíjate en que el signo ! va justo después de microondas o guisar.',
-    calloutBadges: [
-      { symbol: 'microondas !', meaning: 'Repite mientras se cumpla (while)' },
-      { symbol: 'guisar !', meaning: 'Ciclo con inicio, límite e incremento (for)' },
-      { symbol: '$', meaning: 'Separa el inicio y la condición en guisar' },
+    title: 'Ciclos',
+    summary:
+      'Controla repeticiones con microondas (while) o guisar (for). A diferencia de servilleta, el signo ! se escribe después de microondas o guisar justo antes de {.',
+    syntaxRows: [
+      { symbol: 'microondas !', role: 'Ciclo while (# comp microondas ! { ... })' },
+      { symbol: 'guisar !', role: 'Ciclo for (# decl $ comp $ inc guisar ! { ... })' },
+      { symbol: '$ en guisar', role: 'Separa declaración y condición dentro de guisar' },
     ],
-    code: `---E Ciclo WHILE con microondas
+    code: `---E Ciclo WHILE (microondas)
 porcion intentos --> 0 $
 # intentos colesterol 2 microondas ! {
   servir #> intentos $
   intentos ++ $
 }
 
----E Ciclo FOR con guisar
+---E Ciclo FOR (guisar)
 # porcion i --> 0 $ i colesterol 3 $ i ++ guisar ! {
   servir #> i $
 }`,
@@ -315,16 +374,15 @@ porcion intentos --> 0 $
   {
     id: 'entrada-salida',
     number: '07',
-    title: 'Entrada y salida: servir #> y ponsarten()',
-    encouragement: '¡Haz recetas interactivas que conversen con quien las usa!',
-    explanation:
-      'Con servir #> muestras números o mensajes en la consola. Con <# ponsarten() lees un dato desde la caja "Entrada de Datos" y lo guardas en una variable que ya hayas declarado antes.',
-    calloutBadges: [
-      { symbol: 'servir #>', meaning: 'Imprime un resultado o texto' },
-      { symbol: '<# ponsarten()', meaning: 'Lee una línea de Entrada de Datos' },
-      { symbol: '42', meaning: 'Ejemplo de dato de entrada' },
+    title: 'Entrada y salida',
+    summary:
+      'Muestra resultados o mensajes en la consola con servir #> y lee valores de Entrada Estándar hacia variables previamente declaradas usando <# ponsarten().',
+    syntaxRows: [
+      { symbol: 'servir #>', role: 'Imprime expresión numérica o cadena literal' },
+      { symbol: '<# ponsarten()', role: 'Lee una línea desde System.in hacia la variable' },
+      { symbol: '42', role: 'Entrada incluida automáticamente para esta lección' },
     ],
-    code: `---E Receta interactiva con ponsarten()
+    code: `---E Entrada y salida con ponsarten()
 porcion numero --> 0 $
 numero <# ponsarten() $
 porcion doble --> numero * 2 $
@@ -335,7 +393,7 @@ servir #> doble $`,
   },
 ];
 
-export const EDITOR_RECIPES = [
+export const EDITOR_PRESETS = [
   {
     id: 'demo-test',
     label: 'test.coci (Demo oficial)',
@@ -343,13 +401,13 @@ export const EDITOR_RECIPES = [
     input: '',
   },
   {
-    id: 'hola-mundo',
-    label: 'Hola Mundo (.coci)',
+    id: 'variables',
+    label: 'Variables y cálculo',
     code: HERO_RECIPES[0].code,
     input: '',
   },
   {
-    id: 'decisiones',
+    id: 'servilleta',
     label: 'Decisiones (servilleta / trapo / mancha)',
     code: HERO_RECIPES[1].code,
     input: '',
@@ -371,7 +429,7 @@ porcion paso --> 0 $
   },
   {
     id: 'ponsarten',
-    label: 'Entrada de Datos (ponsarten)',
+    label: 'Entrada Estándar (ponsarten)',
     code: `---E Lectura interactiva con ponsarten()
 porcion edad --> 0 $
 edad <# ponsarten() $
@@ -386,27 +444,27 @@ servir #> edad $`,
   },
   {
     id: 'error-sintaxis',
-    label: 'Ejemplo con Error de Sintaxis',
-    code: `---E Falta el simbolo $ al final de la linea
+    label: 'Error de sintaxis',
+    code: `---E Falta el terminador $ al final
 porcion a --> 10`,
     input: '',
   },
 ];
 
-export const INGREDIENT_PILLS = [
-  { label: 'porcion', snippet: 'porcion x --> 0 $', title: 'Declarar número entero' },
-  { label: '-->', snippet: ' --> ', title: 'Asignar valor' },
-  { label: '$', snippet: ' $', title: 'Terminar instrucción' },
+export const KEYWORD_PILLS = [
+  { label: 'porcion', snippet: 'porcion x --> 0 $', hint: 'Declarar entero' },
+  { label: '-->', snippet: ' --> ', hint: 'Asignación' },
+  { label: '$', snippet: ' $', hint: 'Fin de sentencia' },
   {
     label: 'servilleta',
     snippet: `# a trigliceridos 0 ! servilleta {\n  servir #> a $\n}`,
-    title: 'Insertar condición servilleta',
+    hint: 'Bloque condicional if',
   },
   {
     label: 'guisar',
     snippet: `# porcion i --> 0 $ i colesterol 3 $ i ++ guisar ! {\n  servir #> i $\n}`,
-    title: 'Insertar ciclo guisar',
+    hint: 'Ciclo for',
   },
-  { label: 'servir #>', snippet: 'servir #> ', title: 'Imprimir resultado' },
-  { label: 'ponsarten()', snippet: 'x <# ponsarten() $', title: 'Leer entrada de datos' },
+  { label: 'servir #>', snippet: 'servir #> ', hint: 'Imprimir en salida' },
+  { label: 'ponsarten()', snippet: 'x <# ponsarten() $', hint: 'Leer de Entrada Estándar' },
 ];
