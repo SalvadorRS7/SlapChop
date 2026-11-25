@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   AlertCircle,
   CheckCircle2,
+  Download,
   FileCode2,
   FolderOpen,
   Loader2,
@@ -11,12 +12,15 @@ import {
   RotateCcw,
   Terminal,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import { API_URL, IDE_RECIPES, KEYWORD_PILLS } from '../data/slapchopData.js';
+import { parseErrorLine } from '../utils/cociHighlighter.js';
 import CociCodeEditor from './CociCodeEditor.jsx';
 
 export default function EditorView({ externalRequest }) {
   const editorRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   const [filesState, setFilesState] = useState(() =>
     Object.fromEntries(IDE_RECIPES.map((file) => [file.id, { code: file.code, input: file.input }]))
@@ -24,7 +28,9 @@ export default function EditorView({ externalRequest }) {
   const [customFile, setCustomFile] = useState(null);
   const [activeFileId, setActiveFileId] = useState(IDE_RECIPES[0].id);
   const [isRunning, setIsRunning] = useState(false);
+  const [activeErrorLine, setActiveErrorLine] = useState(null);
   const [result, setResult] = useState({
+    runId: 0,
     hasRun: false,
     output: '',
     error: '',
@@ -35,15 +41,17 @@ export default function EditorView({ externalRequest }) {
   useEffect(() => {
     if (!externalRequest) return;
 
+    setActiveErrorLine(null);
     if (externalRequest.kind === 'recipe') {
       setActiveFileId(externalRequest.recipeId);
-      setResult({
+      setResult((prev) => ({
+        runId: prev.runId,
         hasRun: false,
         output: '',
         error: '',
         durationMs: null,
         networkError: false,
-      });
+      }));
       return;
     }
 
@@ -63,13 +71,14 @@ export default function EditorView({ externalRequest }) {
       },
     }));
     setActiveFileId(customId);
-    setResult({
+    setResult((prev) => ({
+      runId: prev.runId,
       hasRun: false,
       output: '',
       error: '',
       durationMs: null,
       networkError: false,
-    });
+    }));
   }, [externalRequest]);
 
   const allFiles = useMemo(
@@ -89,6 +98,7 @@ export default function EditorView({ externalRequest }) {
   );
 
   const updateCurrentCode = (nextCode) => {
+    setActiveErrorLine(null);
     setFilesState((prev) => ({
       ...prev,
       [activeFile.id]: { ...currentBuffer, code: nextCode },
@@ -102,14 +112,21 @@ export default function EditorView({ externalRequest }) {
     }));
   };
 
+  const handleSelectFile = (fileId) => {
+    setActiveFileId(fileId);
+    setActiveErrorLine(null);
+  };
+
   const handleClear = () => {
-    setResult({
+    setActiveErrorLine(null);
+    setResult((prev) => ({
+      runId: prev.runId,
       hasRun: false,
       output: '',
       error: '',
       durationMs: null,
       networkError: false,
-    });
+    }));
   };
 
   const handleRestore = () => {
@@ -118,6 +135,42 @@ export default function EditorView({ externalRequest }) {
       [activeFile.id]: { code: activeFile.code, input: activeFile.input },
     }));
     handleClear();
+  };
+
+  const handleImportFile = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const content = await file.text();
+      const importId = 'importado.coci';
+      setCustomFile({
+        id: importId,
+        name: file.name,
+        tag: 'Importado',
+        code: content,
+        input: '',
+      });
+      setFilesState((prev) => ({
+        ...prev,
+        [importId]: { code: content, input: '' },
+      }));
+      setActiveFileId(importId);
+      handleClear();
+    } finally {
+      event.target.value = '';
+    }
+  };
+
+  const handleExportFile = () => {
+    const blob = new Blob([currentBuffer.code], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'programa.coci';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   };
 
   const handleInsertPill = (snippet) => {
@@ -155,21 +208,29 @@ export default function EditorView({ externalRequest }) {
         body: JSON.stringify({ code: currentBuffer.code, input: currentBuffer.input }),
       });
       const payload = await response.json();
-      setResult({
+      const nextError = typeof payload.error === 'string' ? payload.error : '';
+      const nextOutput = typeof payload.output === 'string' ? payload.output : '';
+      const parsedLine = nextError ? parseErrorLine(nextError) : null;
+
+      setActiveErrorLine(parsedLine);
+      setResult((prev) => ({
+        runId: prev.runId + 1,
         hasRun: true,
-        output: typeof payload.output === 'string' ? payload.output : '',
-        error: typeof payload.error === 'string' ? payload.error : '',
+        output: nextOutput,
+        error: nextError,
         durationMs: Math.round(performance.now() - started),
         networkError: false,
-      });
+      }));
     } catch (err) {
-      setResult({
+      setActiveErrorLine(null);
+      setResult((prev) => ({
+        runId: prev.runId + 1,
         hasRun: true,
         output: '',
         error: `No se pudo conectar con ${API_URL}. (${err.message})`,
         durationMs: Math.round(performance.now() - started),
         networkError: true,
-      });
+      }));
     } finally {
       setIsRunning(false);
     }
@@ -180,6 +241,15 @@ export default function EditorView({ externalRequest }) {
 
   return (
     <div className="flex w-full flex-col bg-[#08090A] lg:h-[calc(100vh-3.5rem)] lg:overflow-hidden">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".coci,.txt"
+        onChange={handleImportFile}
+        className="hidden"
+        aria-label="Seleccionar archivo .coci para importar"
+      />
+
       {/* Barra superior del workbench Linear */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] bg-[#0B0C0E] px-4 py-2 lg:px-6">
         <div className="flex flex-wrap items-center gap-2">
@@ -204,7 +274,25 @@ export default function EditorView({ externalRequest }) {
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-[#8A8F98] transition-all active:scale-[0.98] hover:bg-white/[0.07] hover:text-[#F7F8F8]"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            Importar .coci
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportFile}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-[#8A8F98] transition-all active:scale-[0.98] hover:bg-white/[0.07] hover:text-[#F7F8F8]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Exportar .coci
+          </button>
+
           <button
             type="button"
             onClick={handleRestore}
@@ -262,7 +350,7 @@ export default function EditorView({ externalRequest }) {
                 <button
                   key={file.id}
                   type="button"
-                  onClick={() => setActiveFileId(file.id)}
+                  onClick={() => handleSelectFile(file.id)}
                   className="relative flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors active:scale-[0.99]"
                 >
                   {selected && (
@@ -302,6 +390,7 @@ export default function EditorView({ externalRequest }) {
             value={currentBuffer.code}
             onChange={updateCurrentCode}
             onRun={handleRun}
+            errorLine={activeErrorLine}
             ariaLabel="Editor de código SlapChop"
             className="min-h-0 flex-1"
             minHeightClass="min-h-[320px]"
@@ -309,12 +398,30 @@ export default function EditorView({ externalRequest }) {
 
           <div className="flex h-7 shrink-0 items-center justify-between border-t border-white/[0.06] bg-[#08090A] px-4 font-mono text-[11px] text-[#525866]">
             <span>UTF-8 • Gramática slapchop.g4</span>
-            <span>{lineCount} líneas • Ctrl+K para buscar</span>
+            <span>
+              {activeErrorLine ? `Error en línea ${activeErrorLine} • ` : ''}
+              {lineCount} líneas • Ctrl+K para buscar
+            </span>
           </div>
         </section>
 
         <section className="flex min-h-[320px] flex-col overflow-hidden bg-[#0B0C0E] lg:min-h-0">
-          <div className="flex min-h-0 flex-1 flex-col bg-[#0B0C0E]">
+          <div className="relative flex min-h-0 flex-1 flex-col bg-[#0B0C0E]">
+            {/* Pulso luminoso en el borde superior de la consola según resultado */}
+            {result.hasRun && !isRunning && (
+              <motion.div
+                key={`glow-${result.runId}`}
+                initial={{ opacity: 0, scaleX: 0.4 }}
+                animate={{ opacity: [0, 1, 0.5], scaleX: 1 }}
+                transition={{ duration: 0.55, ease: 'easeOut' }}
+                className={`pointer-events-none absolute top-0 right-0 left-0 z-20 h-[2px] ${
+                  hasError
+                    ? 'bg-gradient-to-r from-transparent via-[#F97316] to-transparent shadow-[0_0_16px_2px_rgba(249,115,22,0.55)]'
+                    : 'bg-gradient-to-r from-transparent via-[#10B981] to-transparent shadow-[0_0_16px_2px_rgba(16,185,129,0.55)]'
+                }`}
+              />
+            )}
+
             <div className="flex shrink-0 items-center justify-between border-b border-white/[0.06] bg-[#0F1012] px-4 py-2.5 font-mono text-[11px]">
               <span className="inline-flex items-center gap-1.5 font-medium text-[#F7F8F8]">
                 <Terminal className="h-3.5 w-3.5 text-[#F97316]" />
@@ -323,7 +430,9 @@ export default function EditorView({ externalRequest }) {
 
               <div className="flex items-center gap-2">
                 {result.durationMs !== null && (
-                  <span className="text-[#525866]">{result.durationMs} ms</span>
+                  <span className="rounded border border-white/[0.08] bg-[#08090A] px-2 py-0.5 text-[10px] text-[#8A8F98]">
+                    {result.durationMs} ms
+                  </span>
                 )}
                 {isRunning ? (
                   <span className="text-[#FBBF24]">Ejecutando...</span>
@@ -360,7 +469,7 @@ export default function EditorView({ externalRequest }) {
 
                 {result.hasRun && !isRunning && (
                   <motion.div
-                    key={`ide-out-${result.durationMs}-${hasError}`}
+                    key={`ide-out-${result.runId}`}
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}

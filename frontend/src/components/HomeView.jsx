@@ -15,6 +15,7 @@ import {
   PIPELINE_RUNNABLE_CODE,
   PIPELINE_STEPS,
 } from '../data/slapchopData.js';
+import { parseErrorLine } from '../utils/cociHighlighter.js';
 import CociCodeEditor, { CociHighlightedPre } from './CociCodeEditor.jsx';
 import SpotlightCard from './SpotlightCard.jsx';
 
@@ -315,12 +316,28 @@ export default function HomeView({ onNavigate, onTryInEditor }) {
                       setHeroCodes((prev) => ({ ...prev, [activeRecipe.id]: next }))
                     }
                     onRun={handleRunHero}
+                    errorLine={
+                      showHeroResult && heroRun.error ? parseErrorLine(heroRun.error) : null
+                    }
                     ariaLabel="Ejecutor interactivo de recetas .coci"
                     minHeightClass="min-h-[220px] h-[220px]"
                   />
                 </div>
 
                 <div className="relative z-10 border-t border-white/[0.06] bg-[#0B0C0E] px-4 py-3">
+                  {showHeroResult && (
+                    <motion.div
+                      key={`hero-glow-${activeRecipe.id}-${heroRun.durationMs}`}
+                      initial={{ opacity: 0, scaleX: 0.4 }}
+                      animate={{ opacity: [0, 1, 0.5], scaleX: 1 }}
+                      transition={{ duration: 0.5, ease: 'easeOut' }}
+                      className={`pointer-events-none absolute top-0 right-0 left-0 h-[2px] ${
+                        heroRun.error
+                          ? 'bg-gradient-to-r from-transparent via-[#F97316] to-transparent shadow-[0_0_14px_2px_rgba(249,115,22,0.5)]'
+                          : 'bg-gradient-to-r from-transparent via-[#10B981] to-transparent shadow-[0_0_14px_2px_rgba(16,185,129,0.5)]'
+                      }`}
+                    />
+                  )}
                   <div className="mb-1.5 flex items-center justify-between font-mono text-[11px]">
                     <span className="inline-flex items-center gap-1.5 text-[#8A8F98]">
                       <Terminal className="h-3.5 w-3.5 text-[#F97316]" />
@@ -699,6 +716,43 @@ export default function HomeView({ onNavigate, onTryInEditor }) {
                   </div>
                 </motion.div>
               </AnimatePresence>
+            </div>
+          </SpotlightCard>
+        </div>
+      </section>
+
+      {/* Sección 4: CTA de cierre con iluminación superior estilo Linear */}
+      <section className="w-full border-t border-white/[0.06] bg-[#08090A] py-20">
+        <div className="mx-auto w-full max-w-[1440px] px-6 lg:px-10">
+          <SpotlightCard className="linear-overhead-glow overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0F1012] px-6 py-14 text-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1)] sm:px-12">
+            <div className="relative z-10 mx-auto max-w-2xl space-y-5">
+              <h2 className="text-3xl font-medium tracking-[-0.03em] text-[#F7F8F8] sm:text-4xl">
+                Empieza a compilar tus propias recetas{' '}
+                <code className="font-mono text-[#F97316]">.coci</code>.
+              </h2>
+              <p className="text-base leading-relaxed text-[#8A8F98]">
+                Importa archivos locales, experimenta en el editor en vivo o recorre la
+                referencia oficial paso a paso.
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('editor')}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#E85D3F] px-6 py-2.5 text-sm font-medium text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22)] transition-all active:scale-[0.98] hover:bg-[#F97316]"
+                >
+                  Abrir Editor
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('tutorial')}
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.04] px-6 py-2.5 text-sm font-medium text-[#F7F8F8] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-all active:scale-[0.98] hover:bg-white/[0.08]"
+                >
+                  Explorar Tutorial
+                </button>
+              </div>
             </div>
           </SpotlightCard>
         </div>

@@ -11,8 +11,10 @@
     color: #F7F8F8;
   }
 
-  code, pre, textarea.font-mono {
+  code, pre, textarea.font-mono, .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
   }
 }
 

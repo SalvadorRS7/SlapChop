@@ -104,3 +104,14 @@ export function highlightCoci(code) {
   const lines = String(code ?? '').split('\n');
   return lines.map((line) => tokenizeCociLine(line));
 }
+
+/**
+ * Extracts a 1-based line number from ANTLR4 error messages like "line 2:16 ...".
+ */
+export function parseErrorLine(errorMessage) {
+  if (!errorMessage) return null;
+  const match = String(errorMessage).match(/\bline\s+(\d+):\d+/i);
+  if (!match) return null;
+  const parsed = Number.parseInt(match[1], 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}

@@ -2,6 +2,11 @@ import { forwardRef, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Copy } from 'lucide-react';
 import { highlightCoci, TOKEN_CLASS_MAP } from '../utils/cociHighlighter.js';
 
+const NO_LIGATURES_STYLE = {
+  fontVariantLigatures: 'none',
+  fontFeatureSettings: '"liga" 0, "calt" 0',
+};
+
 export function CociHighlightedPre({
   code,
   filename,
@@ -77,8 +82,8 @@ export function CociHighlightedPre({
             ))}
           </div>
         )}
-        <pre className="flex-1 p-3.5 whitespace-pre">
-          <code>
+        <pre className="flex-1 p-3.5 whitespace-pre" style={NO_LIGATURES_STYLE}>
+          <code style={NO_LIGATURES_STYLE}>
             {lines.map((tokens, lineIdx) => (
               <div key={lineIdx} className="min-h-6">
                 {tokens.length === 0 ? (
@@ -104,6 +109,7 @@ const CociCodeEditor = forwardRef(function CociCodeEditor(
     value,
     onChange,
     onRun,
+    errorLine = null,
     ariaLabel = 'Editor de código .coci',
     placeholder = 'Escribe tu código .coci aquí...',
     className = '',
@@ -164,32 +170,54 @@ const CociCodeEditor = forwardRef(function CociCodeEditor(
       <div
         ref={gutterRef}
         aria-hidden="true"
-        className="w-11 shrink-0 select-none overflow-hidden border-r border-white/[0.06] bg-[#090A0C] py-4 pr-3 text-right font-mono text-[13px] leading-6 text-[#4E535C]"
+        className="w-11 shrink-0 select-none overflow-hidden border-r border-white/[0.06] bg-[#090A0C] py-4 text-right font-mono text-[13px] leading-6 text-[#4E535C]"
+        style={NO_LIGATURES_STYLE}
       >
-        {Array.from({ length: lineCount }, (_, idx) => (
-          <div key={idx + 1}>{idx + 1}</div>
-        ))}
+        {Array.from({ length: lineCount }, (_, idx) => {
+          const lineNum = idx + 1;
+          const isError = errorLine === lineNum;
+          return (
+            <div
+              key={lineNum}
+              data-error-line={isError ? 'true' : undefined}
+              className={`pr-3 ${
+                isError
+                  ? 'border-r-2 border-[#F97316] bg-red-500/20 font-semibold text-red-400'
+                  : ''
+              }`}
+            >
+              {lineNum}
+            </div>
+          );
+        })}
       </div>
 
       <div className="relative flex-1 overflow-hidden">
         <pre
           ref={preRef}
           aria-hidden="true"
+          style={NO_LIGATURES_STYLE}
           className="pointer-events-none absolute inset-0 overflow-hidden p-4 font-mono text-[13px] leading-6 whitespace-pre"
         >
-          {lines.map((tokens, lineIdx) => (
-            <div key={lineIdx} className="min-h-6">
-              {tokens.length === 0 ? (
-                ' '
-              ) : (
-                tokens.map((tok, tokIdx) => (
-                  <span key={tokIdx} className={TOKEN_CLASS_MAP[tok.type] || 'text-[#F7F8F8]'}>
-                    {tok.value}
-                  </span>
-                ))
-              )}
-            </div>
-          ))}
+          {lines.map((tokens, lineIdx) => {
+            const isError = errorLine === lineIdx + 1;
+            return (
+              <div
+                key={lineIdx}
+                className={`min-h-6 ${isError ? '-mx-4 bg-red-500/[0.12] px-4' : ''}`}
+              >
+                {tokens.length === 0 ? (
+                  ' '
+                ) : (
+                  tokens.map((tok, tokIdx) => (
+                    <span key={tokIdx} className={TOKEN_CLASS_MAP[tok.type] || 'text-[#F7F8F8]'}>
+                      {tok.value}
+                    </span>
+                  ))
+                )}
+              </div>
+            );
+          })}
           {value.endsWith('\n') ? '\n' : ''}
         </pre>
 
@@ -206,6 +234,7 @@ const CociCodeEditor = forwardRef(function CociCodeEditor(
           autoCorrect="off"
           wrap="off"
           placeholder={placeholder}
+          style={NO_LIGATURES_STYLE}
           className="obsidian-scroll relative z-10 h-full w-full resize-none overflow-auto bg-transparent p-4 font-mono text-[13px] leading-6 text-transparent caret-[#F97316] whitespace-pre placeholder:text-[#4E535C] selection:bg-[#F97316]/25 focus:outline-none"
         />
       </div>

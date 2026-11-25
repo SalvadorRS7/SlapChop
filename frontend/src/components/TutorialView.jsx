@@ -13,6 +13,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { API_URL, TUTORIAL_CHAPTERS } from '../data/slapchopData.js';
+import { parseErrorLine } from '../utils/cociHighlighter.js';
 import CociCodeEditor from './CociCodeEditor.jsx';
 import SpotlightCard from './SpotlightCard.jsx';
 
@@ -299,6 +300,9 @@ export default function TutorialView({ activeIndex, setActiveIndex, onTryInEdito
                   setChapterCodes((prev) => ({ ...prev, [chapter.id]: next }))
                 }
                 onRun={handleRunSandbox}
+                errorLine={
+                  showResult && sandboxRun.error ? parseErrorLine(sandboxRun.error) : null
+                }
                 ariaLabel={`Sandbox de ${chapter.title}`}
                 minHeightClass="min-h-[245px] h-[245px]"
               />
@@ -329,6 +333,19 @@ export default function TutorialView({ activeIndex, setActiveIndex, onTryInEdito
             </div>
 
             <div className="relative z-10 border-t border-white/[0.06] bg-[#08090A] px-4 py-3">
+              {showResult && (
+                <motion.div
+                  key={`sb-glow-${chapter.id}-${sandboxRun.durationMs}`}
+                  initial={{ opacity: 0, scaleX: 0.4 }}
+                  animate={{ opacity: [0, 1, 0.5], scaleX: 1 }}
+                  transition={{ duration: 0.5, ease: 'easeOut' }}
+                  className={`pointer-events-none absolute top-0 right-0 left-0 h-[2px] ${
+                    sandboxRun.error
+                      ? 'bg-gradient-to-r from-transparent via-[#F97316] to-transparent shadow-[0_0_14px_2px_rgba(249,115,22,0.5)]'
+                      : 'bg-gradient-to-r from-transparent via-[#10B981] to-transparent shadow-[0_0_14px_2px_rgba(16,185,129,0.5)]'
+                  }`}
+                />
+              )}
               <div className="mb-1.5 flex items-center justify-between font-mono text-[11px]">
                 <span className="inline-flex items-center gap-1.5 text-[#8A8F98]">
                   <Terminal className="h-3.5 w-3.5 text-[#F97316]" />
