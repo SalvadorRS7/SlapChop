@@ -2,13 +2,13 @@
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
-    font-family: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
-    background-color: #0B0C0E;
-    color: #F4F3EF;
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background-color: #FFFDF9;
+    color: #1E1B18;
   }
 
   code, pre, textarea.font-mono {
@@ -16,15 +16,17 @@
   }
 }
 
-.lab-grid {
-  background-color: #0B0C0E;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 32px 32px;
+.font-display {
+  font-family: 'Outfit', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
-@keyframes panelIn {
+.soft-card-shadow {
+  box-shadow:
+    0 6px 24px -6px rgba(30, 27, 24, 0.06),
+    0 1px 3px rgba(30, 27, 24, 0.04);
+}
+
+@keyframes gentleIn {
   from {
     opacity: 0;
     transform: translateY(4px);
@@ -35,24 +37,24 @@
   }
 }
 
-.animate-panel-in {
-  animation: panelIn 0.18s ease-out both;
+.animate-gentle-in {
+  animation: gentleIn 0.2s ease-out both;
 }
 
-.ide-scroll::-webkit-scrollbar {
+.slate-scroll::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
-.ide-scroll::-webkit-scrollbar-track {
-  background: #0B0C0E;
+.slate-scroll::-webkit-scrollbar-track {
+  background: #1E2430;
 }
 
-.ide-scroll::-webkit-scrollbar-thumb {
-  background: #2A303C;
-  border-radius: 2px;
+.slate-scroll::-webkit-scrollbar-thumb {
+  background: #3B4659;
+  border-radius: 9999px;
 }
 
-.ide-scroll::-webkit-scrollbar-thumb:hover {
-  background: #3B4354;
+.slate-scroll::-webkit-scrollbar-thumb:hover {
+  background: #4E5C75;
 }
