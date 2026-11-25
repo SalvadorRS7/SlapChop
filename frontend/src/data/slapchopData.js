@@ -28,11 +28,10 @@ servir #> a $
 export const HERO_RECIPES = [
   {
     id: 'variables',
-    label: 'Variables y Cálculo',
     filename: 'variables.coci',
-    tag: 'porcion • -->',
-    description: 'Declara ingredientes numéricos y booleanos y calcula operaciones con paréntesis.',
-    code: `---E Preparacion basica de variables
+    label: 'variables.coci',
+    summary: 'Declaración entera, booleano y aritmética con paréntesis.',
+    code: `---E Declaración y cálculo aritmético
 porcion a --> 10 $
 cebolla listo --> tambien $
 a --> (a + 5) * 2 $
@@ -40,12 +39,11 @@ servir #> a $
 servir #> listo $`,
   },
   {
-    id: 'condicional',
-    label: 'Condicional (servilleta)',
-    filename: 'condicional.coci',
-    tag: 'servilleta • trapo • mancha',
-    description: 'Evalúa la temperatura del platillo con decisiones encadenadas.',
-    code: `---E Control de coccion con servilleta
+    id: 'servilleta',
+    filename: 'servilleta.coci',
+    label: 'servilleta.coci',
+    summary: 'Decisión encadenada con servilleta, trapo y mancha.',
+    code: `---E Control térmico de cocción
 porcion temp --> 85 $
 
 # temp trigliceridos 80 ! servilleta {
@@ -57,12 +55,11 @@ porcion temp --> 85 $
 }`,
   },
   {
-    id: 'ciclo',
-    label: 'Ciclo (guisar)',
-    filename: 'ciclo.coci',
-    tag: 'guisar • ++',
-    description: 'Repite pasos de cocina con el ciclo FOR nativo de SlapChop.',
-    code: `---E Repeticion controlada con guisar
+    id: 'guisar',
+    filename: 'guisar.coci',
+    label: 'guisar.coci',
+    summary: 'Iteración controlada con guisar y operador ++.',
+    code: `---E Ciclo FOR nativo con guisar
 # porcion i --> 0 $ i colesterol 3 $ i ++ guisar ! {
   servir #> i $
 }
@@ -70,193 +67,995 @@ servir #> "Platillo terminado" $`,
   },
 ];
 
-export const COMPILER_PIPELINE = [
+export const XRAY_EXAMPLES = [
   {
-    id: 'fuente',
-    step: '01',
-    title: 'Receta .coci',
-    subtitle: 'Código Fuente',
-    ruleRef: 'Archivo de entrada (.coci)',
-    explanation:
-      'El usuario escribe instrucciones culinarias en texto plano. Cada sentencia simple termina en $ y los bloques de control se encierran entre llaves { ... }.',
-    sourceLabel: 'Entrada cruda (CharStream)',
-    sourceCode: `porcion a --> 10 $\nservir #> a $`,
-    detailLabel: 'Lectura del flujo de caracteres',
-    detailItems: [
-      'CharStreams.fromString(code) entrega el código carácter por carácter al compilador.',
-      'Los comentarios ---E y espacios en blanco se preparan para ser omitidos por el Lexer.',
-    ],
-  },
-  {
-    id: 'lexer',
-    step: '02',
-    title: 'Lexer ANTLR4',
-    subtitle: 'slapchopLexer',
-    ruleRef: 'Reglas léxicas en slapchop.g4',
-    explanation:
-      'El analizador léxico agrupa los caracteres en unidades válidas del lenguaje y detecta de inmediato símbolos no reconocidos mediante BaseErrorListener.',
-    sourceLabel: 'Fragmento de slapchop.g4',
-    sourceCode: `ENTERO     : 'porcion' ;\nOP_ASIGNAR : '-->' ;\nPORCION    : [0-9]+ ;\nPUN_COM    : '$' ;\nIMRPIMIR   : 'servir' ;\nSERVIR     : '#>' ;`,
-    detailLabel: 'Validación léxica',
-    detailItems: [
-      'ENTERO reconoce la palabra reservada porcion antes que INGREDIENTE.',
-      'WS y COMENTARIO se envían al canal skip para no estorbar al parser.',
-    ],
-  },
-  {
-    id: 'tokens',
-    step: '03',
-    title: 'Tokens',
-    subtitle: 'CommonTokenStream',
-    ruleRef: 'Secuencia tipada de tokens',
-    explanation:
-      'Cada lexema obtiene su tipo simbólico, línea y columna exacta para que el parser pueda validar la gramática sin ambigüedad.',
-    sourceLabel: 'Flujo generado por tokens.fill()',
-    sourceCode: `porcion  -->  10  $\nservir   #>   a   $`,
-    detailLabel: 'Tokens generados',
+    id: 'declaracion',
+    label: 'Declaración',
+    tag: 'agregar',
+    statement: 'porcion a --> (10 + 5) * 2 $',
+    runnableCode: `porcion a --> (10 + 5) * 2 $\nservir #> a $`,
+    summary:
+      'Una declaración tipada pasa por slapchopLexer, se agrupa según la precedencia de calculo → alimento → racion y se guarda en la tabla de símbolos.',
     tokens: [
-      { text: 'porcion', type: 'ENTERO' },
-      { text: 'a', type: 'INGREDIENTE' },
-      { text: '-->', type: 'OP_ASIGNAR' },
-      { text: '10', type: 'PORCION' },
-      { text: '$', type: 'PUN_COM' },
-      { text: 'servir', type: 'IMRPIMIR' },
-      { text: '#>', type: 'SERVIR' },
-      { text: 'a', type: 'INGREDIENTE' },
-      { text: '$', type: 'PUN_COM' },
+      {
+        id: 't1',
+        lexeme: 'porcion',
+        tokenType: 'ENTERO',
+        category: 'type',
+        astNodeId: 'n_cant',
+        lexerRule: "ENTERO : 'porcion' ;",
+        explanation: 'Token reservado de tipo entero. Activa la regla cantidad en agregar.',
+      },
+      {
+        id: 't2',
+        lexeme: 'a',
+        tokenType: 'INGREDIENTE',
+        category: 'identifier',
+        astNodeId: 'n_id',
+        lexerRule: 'INGREDIENTE : [a-zA-Z_][a-zA-Z0-9_]* ;',
+        explanation: 'Identificador de variable. El visitor verifica que no exista previamente.',
+      },
+      {
+        id: 't3',
+        lexeme: '-->',
+        tokenType: 'OP_ASIGNAR',
+        category: 'operator',
+        astNodeId: 'n_op',
+        lexerRule: "OP_ASIGNAR : '-->' ;",
+        explanation: 'Operador de asignación que enlaza el identificador con la expresión derecha.',
+      },
+      {
+        id: 't4',
+        lexeme: '(',
+        tokenType: 'PAR_I',
+        category: 'delimiter',
+        astNodeId: 'n_expr',
+        lexerRule: "PAR_I : '(' ;",
+        explanation: 'Abre una subexpresión agrupada dentro de proporcion.',
+      },
+      {
+        id: 't5',
+        lexeme: '10',
+        tokenType: 'PORCION',
+        category: 'number',
+        astNodeId: 'n_expr',
+        lexerRule: 'PORCION : [0-9]+ ;',
+        explanation: 'Literal entera convertida por Integer.parseInt() en visitProporcion.',
+      },
+      {
+        id: 't6',
+        lexeme: '+',
+        tokenType: 'OP_SUM',
+        category: 'operator',
+        astNodeId: 'n_expr',
+        lexerRule: "OP_SUM : '+' ;",
+        explanation: 'Operador de suma evaluado con Math.addExact() dentro de visitCalculo.',
+      },
+      {
+        id: 't7',
+        lexeme: '5',
+        tokenType: 'PORCION',
+        category: 'number',
+        astNodeId: 'n_expr',
+        lexerRule: 'PORCION : [0-9]+ ;',
+        explanation: 'Segundo operando de la suma agrupada entre paréntesis.',
+      },
+      {
+        id: 't8',
+        lexeme: ')',
+        tokenType: 'PAR_D',
+        category: 'delimiter',
+        astNodeId: 'n_expr',
+        lexerRule: "PAR_D : ')' ;",
+        explanation: 'Cierra la subexpresión (10 + 5), que evalúa a 15 antes de multiplicar.',
+      },
+      {
+        id: 't9',
+        lexeme: '*',
+        tokenType: 'OP_MUL',
+        category: 'operator',
+        astNodeId: 'n_alimento',
+        lexerRule: "OP_MUL : '*' ;",
+        explanation: 'Operador de multiplicación de mayor precedencia en la regla alimento.',
+      },
+      {
+        id: 't10',
+        lexeme: '2',
+        tokenType: 'PORCION',
+        category: 'number',
+        astNodeId: 'n_alimento',
+        lexerRule: 'PORCION : [0-9]+ ;',
+        explanation: 'Factor derecho de la multiplicación: 15 * 2 = 30.',
+      },
+      {
+        id: 't11',
+        lexeme: '$',
+        tokenType: 'PUN_COM',
+        category: 'terminator',
+        astNodeId: 'n_pun',
+        lexerRule: "PUN_COM : '$' ;",
+        explanation: 'Terminador obligatorio de sentencia simple en la regla ingrediente.',
+      },
     ],
+    ast: {
+      viewBox: '0 0 680 310',
+      nodes: [
+        {
+          id: 'n_prog',
+          label: 'programa',
+          sublabel: 'cocina EOF',
+          kind: 'rule',
+          x: 340,
+          y: 34,
+          parentId: null,
+          grammarRule: 'programa : cocina EOF ;',
+          visitorMethod: 'visitPrograma(ProgramaContext ctx)',
+          explanation: 'Punto de entrada único. Exige EOF para validar el archivo completo.',
+        },
+        {
+          id: 'n_coc',
+          label: 'cocina',
+          sublabel: 'ingrediente+',
+          kind: 'rule',
+          x: 340,
+          y: 96,
+          parentId: 'n_prog',
+          grammarRule: 'cocina : ingrediente+ ;',
+          visitorMethod: 'visitCocina(CocinaContext ctx)',
+          explanation: 'Itera cada instrucción del bloque en orden secuencial.',
+        },
+        {
+          id: 'n_ing',
+          label: 'ingrediente',
+          sublabel: 'agregar PUN_COM',
+          kind: 'rule',
+          x: 340,
+          y: 158,
+          parentId: 'n_coc',
+          grammarRule: 'ingrediente : (agregar | ...) PUN_COM ;',
+          visitorMethod: 'visitIngrediente(IngredienteContext ctx)',
+          explanation: 'Delega al subnodo agregar y exige el token PUN_COM ($).',
+        },
+        {
+          id: 'n_agr',
+          label: 'agregar',
+          sublabel: 'declaración',
+          kind: 'rule',
+          x: 245,
+          y: 222,
+          parentId: 'n_ing',
+          grammarRule: 'agregar : cantidad INGREDIENTE (OP_ASIGNAR (comparar | calculo))? ;',
+          visitorMethod: 'visitAgregar(AgregarContext ctx)',
+          explanation: 'Valida que la variable no exista, evalúa la expresión y guarda (a -> 30).',
+        },
+        {
+          id: 'n_pun',
+          label: 'PUN_COM',
+          sublabel: '$',
+          kind: 'token',
+          x: 525,
+          y: 222,
+          parentId: 'n_ing',
+          grammarRule: "PUN_COM : '$' ;",
+          visitorMethod: 'Delimitador sintáctico',
+          explanation: 'Confirma el cierre de la instrucción simple antes de pasar al siguiente ingrediente.',
+        },
+        {
+          id: 'n_cant',
+          label: 'cantidad',
+          sublabel: 'porcion',
+          kind: 'token',
+          x: 78,
+          y: 282,
+          parentId: 'n_agr',
+          grammarRule: 'cantidad : ENTERO | FLOAT | BOOL | CHAR | CADENA ;',
+          visitorMethod: 'ctx.cantidad().getText()',
+          explanation: 'Registra el tipo "porcion" en el mapa tipos.put("a", "porcion").',
+        },
+        {
+          id: 'n_id',
+          label: 'INGREDIENTE',
+          sublabel: 'a',
+          kind: 'token',
+          x: 190,
+          y: 282,
+          parentId: 'n_agr',
+          grammarRule: 'INGREDIENTE : [a-zA-Z_][a-zA-Z0-9_]* ;',
+          visitorMethod: 'variables.containsKey("a")',
+          explanation: 'Si "a" ya estaba declarada, visitAgregar lanza IllegalStateException.',
+        },
+        {
+          id: 'n_op',
+          label: 'OP_ASIGNAR',
+          sublabel: '-->',
+          kind: 'token',
+          x: 295,
+          y: 282,
+          parentId: 'n_agr',
+          grammarRule: "OP_ASIGNAR : '-->' ;",
+          visitorMethod: 'Separador de asignación',
+          explanation: 'Indica que la variable recibirá el resultado de calculo.',
+        },
+        {
+          id: 'n_alimento',
+          label: 'alimento',
+          sublabel: '* 2',
+          kind: 'rule',
+          x: 405,
+          y: 282,
+          parentId: 'n_agr',
+          grammarRule: 'alimento : racion ((OP_MUL | OP_DIV) racion)* ;',
+          visitorMethod: 'visitAlimento(AlimentoContext ctx)',
+          explanation: 'Multiplica el grupo (10 + 5) por 2 usando Math.multiplyExact(15, 2) = 30.',
+        },
+        {
+          id: 'n_expr',
+          label: 'proporcion',
+          sublabel: '(10 + 5)',
+          kind: 'token',
+          x: 535,
+          y: 282,
+          parentId: 'n_alimento',
+          grammarRule: 'proporcion : ... | PAR_I calculo PAR_D ;',
+          visitorMethod: 'visitProporcion(ProporcionContext ctx)',
+          explanation: 'Los paréntesis elevan la prioridad de 10 + 5 = 15 antes de multiplicar.',
+        },
+      ],
+    },
   },
   {
-    id: 'parser',
-    step: '04',
-    title: 'Parser (AST)',
-    subtitle: 'slapchopParser',
-    ruleRef: 'programa : cocina EOF ;',
-    explanation:
-      'El analizador sintáctico construye el árbol sintáctico (ProgramaContext) comprobando que declaraciones, precedencia aritmética y bloques cumplan slapchop.g4 hasta EOF.',
-    sourceLabel: 'Derivación gramatical real',
-    sourceCode: `programa\n └─ cocina\n     ├─ ingrediente -> agregar PUN_COM\n     │   └─ cantidad(porcion) INGREDIENTE(a) OP_ASIGNAR(-->) calculo(10)\n     └─ ingrediente -> foto PUN_COM\n         └─ IMRPIMIR(servir) SERVIR(#>) calculo(a)`,
-    detailLabel: 'Control de errores sintácticos',
-    detailItems: [
-      'Si falta un $, una llave } o un !, SlapChopErrorListener captura "line X:Y msg".',
-      'La regla programa exige EOF para garantizar que todo el archivo sea analizado.',
+    id: 'condicional',
+    label: 'Condicional servilleta',
+    tag: 'lleva',
+    statement: '# a trigliceridos 20 ! servilleta { servir #> 1 $ }',
+    runnableCode: `porcion a --> 30 $\n# a trigliceridos 20 ! servilleta {\n  servir #> 1 $\n}`,
+    summary:
+      'La regla lleva delimita la comparación con # y !, evalúa el operador relacional en visitComparar y ejecuta la rama cocina correspondiente.',
+    tokens: [
+      {
+        id: 'c1',
+        lexeme: '#',
+        tokenType: 'GATO',
+        category: 'delimiter',
+        astNodeId: 'c_lleva',
+        lexerRule: "GATO : '#' ;",
+        explanation: 'Marca el inicio de la condición en estructuras lleva y tiempo.',
+      },
+      {
+        id: 'c2',
+        lexeme: 'a',
+        tokenType: 'INGREDIENTE',
+        category: 'identifier',
+        astNodeId: 'c_comp',
+        lexerRule: 'INGREDIENTE : [a-zA-Z_][a-zA-Z0-9_]* ;',
+        explanation: 'Operando izquierdo de comparar. Se busca en variables.get("a").',
+      },
+      {
+        id: 'c3',
+        lexeme: 'trigliceridos',
+        tokenType: 'OP_MAYA',
+        category: 'relop',
+        astNodeId: 'c_comp',
+        lexerRule: "OP_MAYA : 'trigliceridos' ;",
+        explanation: 'Operador relacional ">" evaluado en visitComparar().',
+      },
+      {
+        id: 'c4',
+        lexeme: '20',
+        tokenType: 'PORCION',
+        category: 'number',
+        astNodeId: 'c_comp',
+        lexerRule: 'PORCION : [0-9]+ ;',
+        explanation: 'Operando derecho de la comparación: a > 20.',
+      },
+      {
+        id: 'c5',
+        lexeme: '!',
+        tokenType: 'TERMINA',
+        category: 'delimiter',
+        astNodeId: 'c_lleva',
+        lexerRule: "TERMINA : '!' ;",
+        explanation: 'Cierra la expresión condicional antes de la palabra clave servilleta.',
+      },
+      {
+        id: 'c6',
+        lexeme: 'servilleta',
+        tokenType: 'IF',
+        category: 'keyword',
+        astNodeId: 'c_if',
+        lexerRule: "IF : 'servilleta' ;",
+        explanation: 'Palabra clave del bloque condicional principal (if).',
+      },
+      {
+        id: 'c7',
+        lexeme: '{',
+        tokenType: 'LLA_I',
+        category: 'delimiter',
+        astNodeId: 'c_body',
+        lexerRule: "LLA_I : '{' ;",
+        explanation: 'Abre el bloque interno cocina del condicional.',
+      },
+      {
+        id: 'c8',
+        lexeme: 'servir',
+        tokenType: 'IMRPIMIR',
+        category: 'keyword',
+        astNodeId: 'c_foto',
+        lexerRule: "IMRPIMIR : 'servir' ;",
+        explanation: 'Instrucción de impresión en consola (regla foto).',
+      },
+      {
+        id: 'c9',
+        lexeme: '#>',
+        tokenType: 'SERVIR',
+        category: 'operator',
+        astNodeId: 'c_foto',
+        lexerRule: "SERVIR : '#>' ;",
+        explanation: 'Conector de salida entre servir y la expresión a imprimir.',
+      },
+      {
+        id: 'c10',
+        lexeme: '1',
+        tokenType: 'PORCION',
+        category: 'number',
+        astNodeId: 'c_foto',
+        lexerRule: 'PORCION : [0-9]+ ;',
+        explanation: 'Valor evaluado e impreso como "Resultado de servir: 1".',
+      },
+      {
+        id: 'c11',
+        lexeme: '$',
+        tokenType: 'PUN_COM',
+        category: 'terminator',
+        astNodeId: 'c_foto',
+        lexerRule: "PUN_COM : '$' ;",
+        explanation: 'Termina la sentencia servir dentro del bloque.',
+      },
+      {
+        id: 'c12',
+        lexeme: '}',
+        tokenType: 'LLA_D',
+        category: 'delimiter',
+        astNodeId: 'c_body',
+        lexerRule: "LLA_D : '}' ;",
+        explanation: 'Cierra el bloque condicional (sin necesidad de $ posterior).',
+      },
     ],
+    ast: {
+      viewBox: '0 0 680 280',
+      nodes: [
+        {
+          id: 'c_prog',
+          label: 'programa',
+          sublabel: 'cocina EOF',
+          kind: 'rule',
+          x: 340,
+          y: 34,
+          parentId: null,
+          grammarRule: 'programa : cocina EOF ;',
+          visitorMethod: 'visitPrograma(ProgramaContext ctx)',
+          explanation: 'Raíz del árbol sintáctico para todo el programa.',
+        },
+        {
+          id: 'c_lleva',
+          label: 'lleva',
+          sublabel: '# ... ! IF { ... }',
+          kind: 'rule',
+          x: 340,
+          y: 102,
+          parentId: 'c_prog',
+          grammarRule: 'lleva : GATO comparar TERMINA IF LLA_I cocina LLA_D ... ;',
+          visitorMethod: 'visitLleva(LlevaContext ctx)',
+          explanation: 'Evalúa comparar(0); si resulta distinto de 0, visita cocina(0).',
+        },
+        {
+          id: 'c_comp',
+          label: 'comparar',
+          sublabel: 'a trigliceridos 20',
+          kind: 'rule',
+          x: 130,
+          y: 178,
+          parentId: 'c_lleva',
+          grammarRule: 'comparar : proporcion es proporcion ;',
+          visitorMethod: 'visitComparar(CompararContext ctx)',
+          explanation: 'Compara a > 20 y retorna 1 (verdadero) o 0 (falso).',
+        },
+        {
+          id: 'c_if',
+          label: 'IF',
+          sublabel: 'servilleta',
+          kind: 'token',
+          x: 340,
+          y: 178,
+          parentId: 'c_lleva',
+          grammarRule: "IF : 'servilleta' ;",
+          visitorMethod: 'Rama principal',
+          explanation: 'Identifica la rama verdadera de la estructura condicional.',
+        },
+        {
+          id: 'c_body',
+          label: 'cocina',
+          sublabel: '{ ... }',
+          kind: 'rule',
+          x: 540,
+          y: 178,
+          parentId: 'c_lleva',
+          grammarRule: 'cocina : ingrediente+ ;',
+          visitorMethod: 'visit(ctx.cocina(0))',
+          explanation: 'Bloque anidado ejecutado únicamente si la condición se cumple.',
+        },
+        {
+          id: 'c_foto',
+          label: 'foto',
+          sublabel: 'servir #> 1 $',
+          kind: 'token',
+          x: 540,
+          y: 248,
+          parentId: 'c_body',
+          grammarRule: 'foto : IMRPIMIR SERVIR calculo ;',
+          visitorMethod: 'visitFoto(FotoContext ctx)',
+          explanation: 'Imprime "Resultado de servir: 1" en System.out.',
+        },
+      ],
+    },
   },
   {
-    id: 'visitor',
-    step: '05',
-    title: 'Visitor y Salida',
-    subtitle: 'slapchopCustomVisitor',
-    ruleRef: 'visitAgregar • visitFoto',
-    explanation:
-      'El patrón Visitor recorre el árbol ejecutando validaciones semánticas (tabla de símbolos, tipos y aritmética segura) e imprime los resultados en System.out.',
-    sourceLabel: 'Estado interno y ejecución',
-    sourceCode: `variables.put("a", 10);\ntipos.put("a", "porcion");\nSystem.out.println("Resultado de servir: 10 (Linea : 2)");`,
-    detailLabel: 'Salida devuelta en JSON',
-    detailItems: [
-      'Declaración válida: porcion a = 10 (Linea : 1)',
-      'Resultado de servir: 10 (Linea : 2)',
+    id: 'ciclo',
+    label: 'Ciclo guisar',
+    tag: 'cicloFor',
+    statement: '# porcion i --> 0 $ i colesterol 2 $ i ++ guisar ! { servir #> i $ }',
+    runnableCode: `# porcion i --> 0 $ i colesterol 2 $ i ++ guisar ! {\n  servir #> i $\n}`,
+    summary:
+      'La etiqueta #cicloFor ejecuta primero agregar, entra en un while de Java evaluando comparar, visita el cuerpo cocina y aplica incremento en cada vuelta.',
+    tokens: [
+      {
+        id: 'f1',
+        lexeme: '#',
+        tokenType: 'GATO',
+        category: 'delimiter',
+        astNodeId: 'f_for',
+        lexerRule: "GATO : '#' ;",
+        explanation: 'Inicia el encabezado del ciclo guisar.',
+      },
+      {
+        id: 'f2',
+        lexeme: 'porcion i --> 0 $',
+        tokenType: 'agregar + $',
+        category: 'type',
+        astNodeId: 'f_agr',
+        lexerRule: 'agregar PUN_COM',
+        explanation: 'Inicializa la variable de control i = 0 una sola vez antes del bucle.',
+      },
+      {
+        id: 'f3',
+        lexeme: 'i colesterol 2 $',
+        tokenType: 'comparar + $',
+        category: 'relop',
+        astNodeId: 'f_comp',
+        lexerRule: 'comparar PUN_COM',
+        explanation: 'Condición i < 2 evaluada antes de cada iteración.',
+      },
+      {
+        id: 'f4',
+        lexeme: 'i ++',
+        tokenType: 'incremento',
+        category: 'operator',
+        astNodeId: 'f_inc',
+        lexerRule: 'incremento : INGREDIENTE INCREMENTO ;',
+        explanation: 'Suma 1 a i al final de cada vuelta con Math.addExact.',
+      },
+      {
+        id: 'f5',
+        lexeme: 'guisar',
+        tokenType: 'FOR',
+        category: 'keyword',
+        astNodeId: 'f_for',
+        lexerRule: "FOR : 'guisar' ;",
+        explanation: 'Palabra reservada que selecciona la alternativa #cicloFor en tiempo.',
+      },
+      {
+        id: 'f6',
+        lexeme: '!',
+        tokenType: 'TERMINA',
+        category: 'delimiter',
+        astNodeId: 'f_for',
+        lexerRule: "TERMINA : '!' ;",
+        explanation: 'Cierra la cabecera del ciclo justo antes de { ... }.',
+      },
+      {
+        id: 'f7',
+        lexeme: '{ servir #> i $ }',
+        tokenType: 'cocina',
+        category: 'keyword',
+        astNodeId: 'f_body',
+        lexerRule: 'LLA_I cocina LLA_D',
+        explanation: 'Cuerpo ejecutado para i = 0 y i = 1 antes de finalizar.',
+      },
     ],
+    ast: {
+      viewBox: '0 0 680 280',
+      nodes: [
+        {
+          id: 'f_prog',
+          label: 'programa',
+          sublabel: 'cocina EOF',
+          kind: 'rule',
+          x: 340,
+          y: 34,
+          parentId: null,
+          grammarRule: 'programa : cocina EOF ;',
+          visitorMethod: 'visitPrograma(ProgramaContext ctx)',
+          explanation: 'Nodo raíz del árbol sintáctico.',
+        },
+        {
+          id: 'f_for',
+          label: 'tiempo #cicloFor',
+          sublabel: 'guisar !',
+          kind: 'rule',
+          x: 340,
+          y: 102,
+          parentId: 'f_prog',
+          grammarRule:
+            'GATO agregar PUN_COM comparar PUN_COM incremento FOR TERMINA LLA_I cocina LLA_D',
+          visitorMethod: 'visitCicloFor(CicloForContext ctx)',
+          explanation: 'Ejecuta visit(agregar), luego while (visit(comparar) != 0) { visit(cocina); visit(incremento); }.',
+        },
+        {
+          id: 'f_agr',
+          label: 'agregar',
+          sublabel: 'porcion i --> 0',
+          kind: 'token',
+          x: 110,
+          y: 186,
+          parentId: 'f_for',
+          grammarRule: 'agregar : cantidad INGREDIENTE OP_ASIGNAR calculo ;',
+          visitorMethod: 'visitAgregar(ctx.agregar())',
+          explanation: 'Declara i = 0 en la tabla de símbolos.',
+        },
+        {
+          id: 'f_comp',
+          label: 'comparar',
+          sublabel: 'i colesterol 2',
+          kind: 'token',
+          x: 270,
+          y: 186,
+          parentId: 'f_for',
+          grammarRule: 'comparar : proporcion es proporcion ;',
+          visitorMethod: 'visit(ctx.comparar())',
+          explanation: 'Retorna 1 mientras i < 2; al llegar i = 2 retorna 0 y termina el ciclo.',
+        },
+        {
+          id: 'f_inc',
+          label: 'incremento',
+          sublabel: 'i ++',
+          kind: 'token',
+          x: 425,
+          y: 186,
+          parentId: 'f_for',
+          grammarRule: 'incremento : INGREDIENTE INCREMENTO ;',
+          visitorMethod: 'visitIncremento(ctx.incremento())',
+          explanation: 'Incrementa i de forma segura con Math.addExact(variables.get("i"), 1).',
+        },
+        {
+          id: 'f_body',
+          label: 'cocina',
+          sublabel: 'servir #> i $',
+          kind: 'rule',
+          x: 575,
+          y: 186,
+          parentId: 'f_for',
+          grammarRule: 'cocina : ingrediente+ ;',
+          visitorMethod: 'visit(ctx.cocina())',
+          explanation: 'Imprime i = 0 e i = 1 antes de emitir "Ciclo FOR (guisar) finalizado.".',
+        },
+      ],
+    },
   },
 ];
 
-export const KITCHEN_DICTIONARY = [
+export const PERIODIC_ELEMENTS = [
   {
-    id: 'porcion',
+    number: '01',
+    symbol: 'ENTERO',
     keyword: 'porcion',
     category: 'Tipo de dato',
     equivalent: 'int (Entero)',
-    description:
-      'Declara una variable entera. Si se omite la asignación con -->, SlapChop la inicializa automáticamente en 0.',
+    bnfRule: "agregar : cantidad INGREDIENTE (OP_ASIGNAR (comparar | calculo))? ;",
+    visitorNote:
+      'Almacena enteros de 32 bits en variables. Si se omite "--> valor", inicializa la variable en 0.',
     snippet: `porcion platos --> 4 $\nporcion extra $\nservir #> platos $\nservir #> extra $`,
     sampleInput: '',
   },
   {
-    id: 'cebolla',
+    number: '02',
+    symbol: 'BOOL',
     keyword: 'cebolla',
-    category: 'Tipo de dato',
-    equivalent: 'boolean (tambien / tamal)',
-    description:
-      'Declara una variable booleana. Acepta tambien (1), tamal (0) o el resultado directo de una comparación.',
+    category: 'Tipo lógico',
+    equivalent: 'boolean (1 / 0)',
+    bnfRule: "BOOL : 'cebolla' ;  VERDADERO : 'tambien' ;  FALSO : 'tamal' ;",
+    visitorNote:
+      'Solo admite valores 0, 1, tambien, tamal o comparaciones. Lanzará IllegalArgumentException ante otro entero.',
     snippet: `cebolla encendido --> tambien $\ncebolla listo --> 5 trigliceridos 2 $\nservir #> encendido $\nservir #> listo $`,
     sampleInput: '',
   },
   {
-    id: 'servilleta',
+    number: '03',
+    symbol: 'IF',
     keyword: 'servilleta',
-    category: 'Condicional',
-    equivalent: 'if (si)',
-    description:
-      'Ejecuta su bloque cuando la comparación encerrada entre # y ! resulta verdadera.',
-    snippet: `porcion salsa --> 12 $\n# salsa trigliceridos 10 ! servilleta {\n  servir #> "Salsa suficiente" $\n}`,
+    category: 'Decisión',
+    equivalent: 'if (condición)',
+    bnfRule: 'lleva : GATO comparar TERMINA IF LLA_I cocina LLA_D ... ;',
+    visitorNote:
+      'visitLleva evalúa comparar(0); si el resultado es distinto de 0, ejecuta el bloque cocina(0).',
+    snippet: `porcion salsa --> 12 $\n# salsa trigliceridos 10 ! servilleta {\n  servir #> "Salsa lista" $\n}`,
     sampleInput: '',
   },
   {
-    id: 'trapo',
+    number: '04',
+    symbol: 'ELSEIF',
     keyword: 'trapo',
-    category: 'Condicional',
-    equivalent: 'else if (si no, si)',
-    description:
-      'Evalúa una condición alternativa después de servilleta cuando la primera condición fue falsa.',
+    category: 'Decisión',
+    equivalent: 'else if (condición)',
+    bnfRule: '(GATO comparar TERMINA ELSEIF LLA_I cocina LLA_D)*',
+    visitorNote:
+      'Permite encadenar cero o más condiciones alternativas cuando servilleta resultó falsa.',
     snippet: `porcion sal --> 5 $\n# sal trigliceridos 10 ! servilleta {\n  servir #> "Muy salado" $\n} # sal <--> 5 ! trapo {\n  servir #> "En su punto" $\n}`,
     sampleInput: '',
   },
   {
-    id: 'mancha',
+    number: '05',
+    symbol: 'ELSE',
     keyword: 'mancha',
-    category: 'Condicional',
-    equivalent: 'else (si no)',
-    description:
-      'Bloque de respaldo opcional que se ejecuta cuando ni servilleta ni ningún trapo se cumplieron.',
+    category: 'Decisión',
+    equivalent: 'else (respaldo)',
+    bnfRule: '(ELSE LLA_I cocina LLA_D)?',
+    visitorNote:
+      'Bloque opcional ejecutado únicamente cuando ninguna rama servilleta o trapo fue verdadera.',
     snippet: `porcion agua --> 2 $\n# agua fideo 5 ! servilleta {\n  servir #> "Hierve bien" $\n} mancha {\n  servir #> "Agrega agua" $\n}`,
     sampleInput: '',
   },
   {
-    id: 'microondas',
+    number: '06',
+    symbol: 'WHILE',
     keyword: 'microondas',
     category: 'Ciclo',
-    equivalent: 'while (mientras)',
-    description:
-      'Repite el bloque mientras la comparación sea verdadera. Nota que ! va justo después de microondas.',
-    snippet: `porcion minutos --> 0 $\n# minutos colesterol 3 microondas ! {\n  servir #> minutos $\n  minutos ++ $\n}`,
+    equivalent: 'while (condición)',
+    bnfRule: 'GATO comparar WHILE TERMINA LLA_I cocina LLA_D # cicloWhile',
+    visitorNote:
+      'Nota la posición de "!": va después de microondas. Repite cocina mientras comparar sea distinto de 0.',
+    snippet: `porcion min --> 0 $\n# min colesterol 3 microondas ! {\n  servir #> min $\n  min ++ $\n}`,
     sampleInput: '',
   },
   {
-    id: 'guisar',
+    number: '07',
+    symbol: 'FOR',
     keyword: 'guisar',
     category: 'Ciclo',
-    equivalent: 'for (para)',
-    description:
-      'Ciclo controlado con declaración inicial, comparación de parada e incremento separados por $ antes de guisar !.',
-    snippet: `# porcion paso --> 1 $ paso pepino 3 $ paso ++ guisar ! {\n  servir #> paso $\n}`,
+    equivalent: 'for (init; cond; inc)',
+    bnfRule: 'GATO agregar PUN_COM comparar PUN_COM incremento FOR TERMINA LLA_I cocina LLA_D',
+    visitorNote:
+      'Ejecuta agregar una vez, luego evalúa comparar, visita cocina y ejecuta incremento en cada ciclo.',
+    snippet: `# porcion i --> 1 $ i pepino 3 $ i ++ guisar ! {\n  servir #> i $\n}`,
     sampleInput: '',
   },
   {
-    id: 'servir',
-    keyword: 'servir',
+    number: '08',
+    symbol: 'SERVIR',
+    keyword: 'servir #>',
     category: 'Salida',
-    equivalent: 'print / println',
-    description:
-      'Imprime en la consola el valor de un cálculo, variable o cadena entre comillas usando el operador #>.',
+    equivalent: 'System.out.println',
+    bnfRule: 'foto : IMRPIMIR SERVIR calculo ;',
+    visitorNote:
+      'Si calculo es una cadena entre comillas "...", imprime el texto limpio; de lo contrario evalúa la expresión entera.',
     snippet: `porcion orden --> 42 $\nservir #> "Orden lista:" $\nservir #> orden $`,
     sampleInput: '',
   },
   {
-    id: 'ponsarten',
+    number: '09',
+    symbol: 'LEER',
     keyword: 'ponsarten()',
     category: 'Entrada',
-    equivalent: 'Scanner.nextLine() (stdin)',
-    description:
-      'Lee un valor de la Entrada Estándar y lo guarda con <# en una variable previamente declarada.',
-    snippet: `porcion comensales --> 0 $\ncomensales <# ponsarten() $\nservir #> comensales $`,
-    sampleInput: '6\n',
+    equivalent: 'Scanner.nextLine()',
+    bnfRule: 'recetario : INGREDIENTE RECETARIO LEER PAR_I PAR_D ;',
+    visitorNote:
+      'Lee de System.in (Entrada Estándar) hacia una variable previamente declarada usando "<#".',
+    snippet: `porcion edad --> 0 $\nedad <# ponsarten() $\nservir #> edad $`,
+    sampleInput: '25\n',
+  },
+];
+
+export const TUTORIAL_CHAPTERS = [
+  {
+    id: 'sintaxis-basica',
+    indexTag: '01 // SINTAXIS BÁSICA',
+    filename: '01_sintaxis.coci',
+    title: 'Sintaxis Básica y Estructura del Archivo',
+    summary:
+      'Todo programa SlapChop usa la extensión .coci y debe satisfacer la regla raíz programa : cocina EOF ; de slapchop.g4.',
+    points: [
+      'Las instrucciones simples (agregar, poner, foto, recetario, incremento) terminan obligatoriamente con $ (PUN_COM).',
+      'Los bloques de control (servilleta, trapo, mancha, microondas, guisar) se encierran en llaves { ... } y NO llevan $ después de }.',
+      'Los comentarios de línea empiezan con ---E y son omitidos por el lexer (-> skip).',
+    ],
+    anatomy: [
+      { token: '---E texto', label: 'Comentario ignorado por el lexer', tone: 'comment' },
+      { token: '$', label: 'Terminador obligatorio de sentencia simple', tone: 'terminator' },
+      { token: '{ ... }', label: 'Delimitador de bloque cocina anidado', tone: 'delimiter' },
+    ],
+    code: `---E Anatomia basica de un archivo .coci
+porcion platos --> 3 $
+servir #> "Cocina lista" $
+servir #> platos $`,
+    sampleInput: '',
+  },
+  {
+    id: 'tipos-variables',
+    indexTag: '02 // TIPOS Y VARIABLES',
+    filename: '02_tipos_variables.coci',
+    title: 'Tipos de Datos y Declaración de Variables',
+    summary:
+      'La regla cantidad define cinco palabras clave culinarias. El identificador INGREDIENTE debe comenzar con letra o guion bajo.',
+    points: [
+      'Si omites la asignación inicial (porcion total $), slapchopCustomVisitor inicializa la variable en 0.',
+      'Las variables booleanas (cebolla) aceptan tambien (1), tamal (0) o comparaciones relacionales.',
+      'Declarar dos veces el mismo identificador lanza IllegalStateException.',
+    ],
+    anatomy: [
+      { token: 'porcion', label: 'Tipo ENTERO en slapchop.g4', tone: 'type' },
+      { token: 'cebolla', label: 'Tipo BOOL (tambien = 1, tamal = 0)', tone: 'boolean' },
+      { token: 'gramo', label: 'Decimal (truncado a int en el visitor)', tone: 'type' },
+    ],
+    table: {
+      headers: ['Token', 'Tipo en gramática', 'Ejemplo válido'],
+      rows: [
+        ['porcion', 'ENTERO (int)', 'porcion edad --> 25 $'],
+        ['gramo', 'FLOAT (double → int)', 'gramo peso --> 12.5 $'],
+        ['cebolla', 'BOOL (1 / 0)', 'cebolla activo --> tambien $'],
+        ['charal', 'CHAR', 'charal inicial $'],
+        ['receta', 'CADENA (impresión directa)', 'servir #> "Hola chef" $'],
+      ],
+    },
+    note: 'En la Semana 1, slapchopCustomVisitor hereda de slapchopBaseVisitor<Integer>: las variables se guardan en HashMap<String, Integer> y las cadenas "..." se imprimen directamente con servir #>.',
+    code: `---E Declaracion de variables en SlapChop
+porcion platos --> 4 $
+porcion sinInicializar $
+gramo medida --> 3.8 $
+cebolla caliente --> tambien $
+cebolla frio --> tamal $
+
+servir #> platos $
+servir #> sinInicializar $
+servir #> medida $
+servir #> caliente $`,
+    sampleInput: '',
+  },
+  {
+    id: 'asignacion-operadores',
+    indexTag: '03 // ASIGNACIÓN Y OPERADORES',
+    filename: '03_operadores.coci',
+    title: 'Asignación, Incremento y Operadores Relacionales',
+    summary:
+      'Reasigna variables existentes con -->, incrementa contadores numéricos con ++ y compara operandos con operadores culinarios.',
+    points: [
+      'Reasignar una variable no declarada dispara IllegalStateException en visitPoner.',
+      'Aplicar ++ a una variable booleana (cebolla) lanza UnsupportedOperationException.',
+      'Asignar una comparación (5 trigliceridos 3) a una variable entera lanza IllegalArgumentException.',
+    ],
+    anatomy: [
+      { token: '-->', label: 'Operador OP_ASIGNAR (=)', tone: 'operator' },
+      { token: '++', label: 'Incremento seguro con Math.addExact', tone: 'operator' },
+      { token: 'trigliceridos', label: 'Comparador mayor que (>)', tone: 'type' },
+    ],
+    table: {
+      headers: ['Operador', 'Significado', 'Ejemplo'],
+      rows: [
+        ['-->', 'Asignación (=)', 'a --> 20 $'],
+        ['++', 'Incremento (+1)', 'a ++ $'],
+        ['trigliceridos', 'Mayor que (>)', 'a trigliceridos 10'],
+        ['colesterol', 'Menor que (<)', 'a colesterol 10'],
+        ['<-->', 'Igual a (==)', 'a <--> 10'],
+        ['fideo', 'Mayor o igual (>=)', 'a fideo 10'],
+        ['pepino', 'Menor o igual (<=)', 'a pepino 10'],
+        ['aceituna', 'Diferente de (!=)', 'a aceituna 10'],
+      ],
+    },
+    code: `---E Asignaciones, incremento y comparacion
+porcion puntos --> 10 $
+puntos --> 15 $
+puntos ++ $
+cebolla aprobado --> puntos fideo 16 $
+
+servir #> puntos $
+servir #> aprobado $`,
+    sampleInput: '',
+  },
+  {
+    id: 'expresiones',
+    indexTag: '04 // EXPRESIONES',
+    filename: '04_expresiones.coci',
+    title: 'Expresiones Aritméticas y Lógicas',
+    summary:
+      'La jerarquía de reglas calculo → alimento → racion → proporcion garantiza la precedencia matemática correcta.',
+    points: [
+      'Precedencia (de mayor a menor): paréntesis ( ... ) → ^ (potencia) y */ (raíz) → * y / → + y -.',
+      'Dividir entre 0 o calcular la raíz par de un número negativo lanza ArithmeticException.',
+      'Los desbordamientos enteros (ej. 2147483647 + 1) son interceptados por Math.addExact.',
+    ],
+    anatomy: [
+      { token: '^', label: 'Potencia (visitRacion)', tone: 'operator' },
+      { token: '*/', label: 'Raíz n-ésima (ej. 27 */ 3 = 3)', tone: 'operator' },
+      { token: '( ... )', label: 'Agrupación prioritaria en proporcion', tone: 'delimiter' },
+    ],
+    note: 'En el lexer de slapchop.g4 existen los tokens horno (OR), añadir (AND) y quitamos (NOT), mientras el parser actual evalúa comparaciones relacionales (proporcion es proporcion) y booleanos tambien / tamal.',
+    code: `---E Precedencia aritmetica y comparaciones
+porcion x --> 4 $
+porcion resultado --> (x + 2) * 3 - 8 / 2 $
+porcion potencia --> 2 ^ 5 $
+porcion raizCubica --> 27 */ 3 $
+cebolla mayor --> resultado trigliceridos 10 $
+
+servir #> resultado $
+servir #> potencia $
+servir #> raizCubica $
+servir #> mayor $`,
+    sampleInput: '',
+  },
+  {
+    id: 'decisiones',
+    indexTag: '05 // DECISIONES',
+    filename: '05_condicionales.coci',
+    title: 'Estructuras de Decisión (servilleta / trapo / mancha)',
+    summary:
+      'La regla lleva delimita cada condición entre # y ! justo antes de servilleta (if) o trapo (else if), con mancha (else) opcional.',
+    points: [
+      'Estructura principal: # <comparar> ! servilleta { ... }.',
+      'Ramas encadenadas opcionales: # <comparar> ! trapo { ... }.',
+      'Respaldo opcional sin condición: mancha { ... }.',
+    ],
+    anatomy: [
+      { token: '# ... !', label: 'Delimitadores GATO y TERMINA de la condición', tone: 'delimiter' },
+      { token: 'servilleta', label: 'Rama principal IF', tone: 'keyword' },
+      { token: 'trapo / mancha', label: 'Ramas ELSEIF y ELSE opcionales', tone: 'keyword' },
+    ],
+    code: `---E Condicionales con servilleta, trapo y mancha
+porcion temperatura --> 75 $
+
+# temperatura trigliceridos 90 ! servilleta {
+  servir #> "Muy caliente" $
+} # temperatura fideo 60 ! trapo {
+  servir #> "Temperatura ideal" $
+} mancha {
+  servir #> "Necesita calentar" $
+}`,
+    sampleInput: '',
+  },
+  {
+    id: 'ciclos',
+    indexTag: '06 // CICLOS',
+    filename: '06_ciclos.coci',
+    title: 'Ciclos (microondas y guisar)',
+    summary:
+      'Controla repeticiones con microondas (while) o guisar (for). A diferencia de servilleta, el token ! se escribe después de la palabra clave del ciclo.',
+    points: [
+      'While: # <comparar> microondas ! { ... }.',
+      'For: # <agregar> $ <comparar> $ <incremento> guisar ! { ... }.',
+      'En guisar, la declaración y la comparación llevan $ al final, mientras el incremento va sin $ antes de guisar !.',
+    ],
+    anatomy: [
+      { token: 'microondas !', label: 'Bucle while (# cond microondas ! { ... })', tone: 'keyword' },
+      { token: 'guisar !', label: 'Bucle for (# init $ cond $ inc guisar !)', tone: 'keyword' },
+      { token: 'i ++', label: 'Incremento ejecutado al final de cada vuelta', tone: 'operator' },
+    ],
+    code: `---E Ciclo WHILE (microondas)
+porcion intentos --> 0 $
+# intentos colesterol 2 microondas ! {
+  servir #> intentos $
+  intentos ++ $
+}
+
+---E Ciclo FOR (guisar)
+# porcion i --> 0 $ i colesterol 3 $ i ++ guisar ! {
+  servir #> i $
+}`,
+    sampleInput: '',
+  },
+  {
+    id: 'entrada-salida',
+    indexTag: '07 // ENTRADA Y SALIDA',
+    filename: '07_entrada_salida.coci',
+    title: 'Entrada y Salida (servir #> y <# ponsarten())',
+    summary:
+      'Imprime resultados o cadenas con servir #> y captura datos de la Entrada Estándar hacia variables ya declaradas con <# ponsarten().',
+    points: [
+      'servir #> expr $ evalúa expresiones numéricas o variables; servir #> "texto" $ imprime literales de texto.',
+      'var <# ponsarten() $ lee una línea de System.in; para cebolla acepta tambien/verdadero/true/1 y falso/false/0.',
+      'La variable receptora debe existir antes de usar <# ponsarten().',
+    ],
+    anatomy: [
+      { token: 'servir #>', label: 'Imprimir cálculo o cadena en System.out', tone: 'keyword' },
+      { token: '<# ponsarten()', label: 'Leer línea desde System.in hacia variable', tone: 'operator' },
+      { token: '42', label: 'Valor suministrado en Entrada Estándar', tone: 'number' },
+    ],
+    code: `---E Entrada y salida en SlapChop
+porcion numero --> 0 $
+numero <# ponsarten() $
+porcion doble --> numero * 2 $
+servir #> "El doble es:" $
+servir #> doble $`,
+    sampleInput: '42\n',
+  },
+];
+
+export const IDE_FILES = [
+  {
+    id: 'test.coci',
+    name: 'test.coci',
+    tag: 'Demo oficial',
+    code: DEMO_TEST_COCI,
+    input: '',
+  },
+  {
+    id: 'condicionales.coci',
+    name: 'condicionales.coci',
+    tag: 'Decisiones',
+    code: `---E Control condicional completo
+porcion temperatura --> 75 $
+
+# temperatura trigliceridos 90 ! servilleta {
+  servir #> "Muy caliente" $
+} # temperatura fideo 60 ! trapo {
+  servir #> "Temperatura ideal" $
+} mancha {
+  servir #> "Necesita calentar" $
+}`,
+    input: '',
+  },
+  {
+    id: 'ciclo_guisar.coci',
+    name: 'ciclo_guisar.coci',
+    tag: 'Ciclos',
+    code: `---E Ciclos microondas y guisar
+porcion paso --> 0 $
+# paso colesterol 2 microondas ! {
+  servir #> paso $
+  paso ++ $
+}
+
+# porcion i --> 0 $ i colesterol 4 $ i ++ guisar ! {
+  servir #> i $
+}`,
+    input: '',
+  },
+  {
+    id: 'entrada_ponsarten.coci',
+    name: 'entrada_ponsarten.coci',
+    tag: 'Entrada stdin',
+    code: `---E Lectura interactiva con ponsarten()
+porcion edad --> 0 $
+edad <# ponsarten() $
+
+# edad fideo 18 ! servilleta {
+  servir #> "Acceso permitido" $
+} mancha {
+  servir #> "Acceso denegado" $
+}
+servir #> edad $`,
+    input: '21\n',
+  },
+  {
+    id: 'error_sintaxis.coci',
+    name: 'error_sintaxis.coci',
+    tag: 'Diagnóstico ANTLR4',
+    code: `---E Archivo intencionalmente incompleto (falta $)
+porcion a --> 10`,
+    input: '',
   },
 ];
 
 export const QUICK_INSERT_CHIPS = [
-  { label: 'porcion', snippet: 'porcion x --> 0 $', hint: 'Declarar entero' },
-  { label: '-->', snippet: ' --> ', hint: 'Asignación' },
-  { label: '$', snippet: ' $', hint: 'Fin de instrucción' },
+  { label: 'porcion', snippet: 'porcion x --> 0 $', hint: 'Declarar variable entera' },
+  { label: '-->', snippet: ' --> ', hint: 'Operador de asignación' },
+  { label: '$', snippet: ' $', hint: 'Terminador de sentencia' },
   {
     label: 'servilleta',
     snippet: `# a trigliceridos 0 ! servilleta {\n  servir #> a $\n}`,
@@ -273,265 +1072,5 @@ export const QUICK_INSERT_CHIPS = [
     snippet: `# a colesterol 3 microondas ! {\n  servir #> a $\n  a ++ $\n}`,
     hint: 'Ciclo while',
   },
-  { label: 'ponsarten()', snippet: 'x <# ponsarten() $', hint: 'Leer entrada estándar' },
-];
-
-export const EDITOR_PRESETS = [
-  {
-    id: 'demo-test',
-    label: 'test.coci (Demo oficial)',
-    description: 'Programa de demostración oficial con variables, condicionales y ciclo guisar.',
-    code: DEMO_TEST_COCI,
-    input: '',
-  },
-  {
-    id: 'ponsarten-io',
-    label: 'Entrada interactiva (ponsarten)',
-    description: 'Lee un entero desde la Entrada Estándar y decide con servilleta / mancha.',
-    code: `---E Lectura interactiva con ponsarten()
-porcion edad --> 0 $
-edad <# ponsarten() $
-
-# edad fideo 18 ! servilleta {
-  servir #> "Acceso permitido" $
-} mancha {
-  servir #> "Acceso denegado" $
-}
-servir #> edad $`,
-    input: '21\n',
-  },
-  {
-    id: 'while-microondas',
-    label: 'Ciclo mientras (microondas)',
-    description: 'Repite un bloque mientras contador sea menor que 4.',
-    code: `---E Ciclo while con microondas
-porcion contador --> 0 $
-# contador colesterol 4 microondas ! {
-  servir #> contador $
-  contador ++ $
-}`,
-    input: '',
-  },
-  {
-    id: 'arithmetic-powers',
-    label: 'Aritmética, potencias y raíces',
-    description: 'Muestra la precedencia entre +, -, *, /, ^ (potencia) y */ (raíz).',
-    code: `---E Precedencia aritmetica en SlapChop
-porcion base --> 3 $
-porcion potencia --> 2 + base ^ 2 $
-porcion raiz --> 27 */ 3 $
-porcion combinado --> (potencia + raiz) * 2 - 4 / 2 $
-servir #> potencia $
-servir #> raiz $
-servir #> combinado $`,
-    input: '',
-  },
-  {
-    id: 'syntax-error',
-    label: 'Ejemplo de error sintáctico',
-    description: 'Omite el terminador $ para observar el reporte de error ANTLR4.',
-    code: `---E Falta el terminador $ al final
-porcion a --> 10`,
-    input: '',
-  },
-  {
-    id: 'runtime-error',
-    label: 'Ejemplo de error en ejecución',
-    description: 'División entre cero después de una salida válida para ver stdout + error.',
-    code: `porcion saludo --> 100 $
-servir #> saludo $
-porcion err1 --> 10 / 0 $`,
-    input: '',
-  },
-];
-
-export const TUTORIAL_SECTIONS = [
-  {
-    id: 'sintaxis-basica',
-    number: '01',
-    title: 'Sintaxis Básica y Estructura',
-    subtitle: 'Extensiones .coci, terminadores y comentarios',
-    badge: '.coci • $ • ---E',
-    summary:
-      'Todo archivo fuente de SlapChop usa la extensión .coci y es analizado por completo desde la primera instrucción hasta el final del archivo (EOF).',
-    points: [
-      'Cada instrucción simple (declaración, asignación, salida, lectura o incremento) debe terminar obligatoriamente con el símbolo $ (PUN_COM).',
-      'Las estructuras de control (servilleta, trapo, mancha, microondas y guisar) delimitan su cuerpo con llaves { ... } y NO llevan $ al final de la llave de cierre.',
-      'Los comentarios de una sola línea comienzan con ---E y abarcan hasta el salto de línea.',
-      'Los espacios, tabuladores y saltos de línea fuera de cadenas son ignorados por el lexer.',
-    ],
-    code: `---E Mi primera receta en SlapChop
-porcion ingredientes --> 3 $
-servir #> "Cocina lista" $
-servir #> ingredientes $`,
-  },
-  {
-    id: 'tipos-variables',
-    number: '02',
-    title: 'Tipos de Datos y Variables',
-    subtitle: 'porcion, gramo, cebolla, charal y receta',
-    badge: 'porcion • cebolla',
-    summary:
-      'Las variables se declaran anteponiendo una palabra clave culinaria de tipo seguida de un identificador válido (letras, dígitos o guion bajo, iniciando con letra o guion bajo).',
-    points: [
-      'Si declaras una variable sin valor inicial (porcion total $), SlapChop le asigna 0 automáticamente.',
-      'Las variables booleanas usan el tipo cebolla y las literales tambien (verdadero = 1) o tamal (falso = 0).',
-      'Volver a declarar una variable con el mismo nombre produce una excepción semántica IllegalStateException.',
-    ],
-    callout:
-      'Nota del intérprete actual: La gramática slapchop.g4 contempla porcion (entero), gramo (decimal), cebolla (booleano), charal (carácter) y receta (cadena). En slapchopCustomVisitor, las variables se almacenan como enteros (los booleanos como 1/0 y los decimales gramo truncados a entero), mientras que las cadenas "..." se imprimen directamente con servir #>.',
-    referenceTable: {
-      headers: ['Palabra clave', 'Tipo en gramática', 'Ejemplo válido'],
-      rows: [
-        ['porcion', 'Entero', 'porcion edad --> 25 $'],
-        ['gramo', 'Decimal (float)', 'gramo peso --> 12.5 $'],
-        ['cebolla', 'Booleano (tambien / tamal)', 'cebolla activo --> tambien $'],
-        ['charal', 'Carácter', 'charal inicial $'],
-        ['receta', 'Cadena (salida directa)', 'servir #> "Hola chef" $'],
-      ],
-    },
-    code: `---E Declaracion de variables en SlapChop
-porcion platos --> 4 $
-porcion sinInicializar $
-gramo medida --> 3.8 $
-cebolla caliente --> tambien $
-cebolla frio --> tamal $
-
-servir #> platos $
-servir #> sinInicializar $
-servir #> medida $
-servir #> caliente $`,
-  },
-  {
-    id: 'asignaciones-operadores',
-    number: '03',
-    title: 'Asignaciones y Operadores',
-    subtitle: 'Flecha -->, incremento ++ y comparadores culinarios',
-    badge: '--> • ++ • trigliceridos',
-    summary:
-      'SlapChop utiliza --> para asignar valores, ++ para incrementar contadores numéricos y palabras culinarias para comparar operandos.',
-    points: [
-      'La reasignación actualiza una variable existente: a --> 42 $. Asignar a una variable no declarada lanza IllegalStateException.',
-      'El operador ++ suma 1 a una variable numérica (a ++ $). Usarlo sobre una variable cebolla lanza UnsupportedOperationException.',
-      'Guardar una comparación (por ejemplo 5 trigliceridos 3) en una variable no booleana lanza IllegalArgumentException.',
-    ],
-    referenceTable: {
-      headers: ['Operador', 'Significado', 'Ejemplo'],
-      rows: [
-        ['-->', 'Asignación (=)', 'a --> 20 $'],
-        ['++', 'Incremento (+1)', 'a ++ $'],
-        ['trigliceridos', 'Mayor que (>)', 'a trigliceridos 10'],
-        ['colesterol', 'Menor que (<)', 'a colesterol 10'],
-        ['<-->', 'Igual a (==)', 'a <--> 10'],
-        ['fideo', 'Mayor o igual (>=)', 'a fideo 10'],
-        ['pepino', 'Menor o igual (<=)', 'a pepino 10'],
-        ['aceituna', 'Diferente de (!=)', 'a aceituna 10'],
-      ],
-    },
-    code: `---E Asignaciones, incremento y comparaciones
-porcion puntos --> 10 $
-puntos --> 15 $
-puntos ++ $
-cebolla aprobado --> puntos fideo 16 $
-
-servir #> puntos $
-servir #> aprobado $`,
-  },
-  {
-    id: 'expresiones',
-    number: '04',
-    title: 'Expresiones Aritméticas y Lógicas',
-    subtitle: 'Precedencia matemática, potencias, raíces y comparaciones',
-    badge: '^ • */ • ( )',
-    summary:
-      'Las expresiones aritméticas respetan la jerarquía matemática estándar e incluyen potencia (^), raíz n-ésima (*/) y agrupación con paréntesis.',
-    points: [
-      'Orden de precedencia (mayor a menor): paréntesis ( ... ) → potencia ^ y raíz */ → multiplicación * y división / → suma + y resta -.',
-      'El visitante usa Math.addExact, Math.subtractExact y Math.multiplyExact para detectar desbordamiento de enteros (ArithmeticException).',
-      'Las comparaciones combinan dos operandos con un operador relacional y devuelven 1 (verdadero) o 0 (falso).',
-    ],
-    callout:
-      'Nota de gramática: En el lexer de slapchop.g4 existen horno (OR), añadir (AND) y quitamos (NOT), mientras que el parser actual construye condiciones booleanas mediante comparaciones (proporcion es proporcion) y las literales tambien / tamal.',
-    code: `---E Expresiones aritmeticas y comparaciones logicas
-porcion x --> 4 $
-porcion resultado --> (x + 2) * 3 - 8 / 2 $
-porcion potencia --> 2 ^ 5 $
-porcion raizCubica --> 27 */ 3 $
-cebolla mayor --> resultado trigliceridos 10 $
-
-servir #> resultado $
-servir #> potencia $
-servir #> raizCubica $
-servir #> mayor $`,
-  },
-  {
-    id: 'condicionales',
-    number: '05',
-    title: 'Estructuras Condicionales',
-    subtitle: 'servilleta (if), trapo (else if) y mancha (else)',
-    badge: 'servilleta • trapo • mancha',
-    summary:
-      'Toma decisiones en tus recetas delimitando la condición entre # y ! antes de servilleta o trapo, y añade opcionalmente mancha como respaldo.',
-    points: [
-      'Sintaxis del bloque principal: # <comparación> ! servilleta { ... }.',
-      'Puedes encadenar cero o más ramas alternativas con # <comparación> ! trapo { ... }.',
-      'El bloque opcional mancha { ... } se ejecuta únicamente si ninguna condición previa resultó verdadera (distinta de 0).',
-    ],
-    code: `---E Condicionales con servilleta, trapo y mancha
-porcion temperatura --> 75 $
-
-# temperatura trigliceridos 90 ! servilleta {
-  servir #> "Muy caliente" $
-} # temperatura fideo 60 ! trapo {
-  servir #> "Temperatura ideal" $
-} mancha {
-  servir #> "Necesita calentar" $
-}`,
-  },
-  {
-    id: 'ciclos',
-    number: '06',
-    title: 'Ciclos (microondas y guisar)',
-    subtitle: 'Bucles while y for en SlapChop',
-    badge: 'microondas • guisar',
-    summary:
-      'SlapChop ofrece el ciclo mientras (microondas) y el ciclo para (guisar). En ambos ciclos, el signo ! se coloca justo antes de abrir la llave {.',
-    points: [
-      'Ciclo while: # <comparación> microondas ! { ... } ejecuta el cuerpo mientras la condición sea verdadera.',
-      'Ciclo for: # <declaración> $ <comparación> $ <incremento> guisar ! { ... } declara el contador, valida la condición, ejecuta el cuerpo y aplica el incremento.',
-      'Observa que en guisar tanto la declaración inicial como la comparación terminan con $, pero el incremento no lleva $ antes de guisar !.',
-    ],
-    code: `---E Ciclo WHILE (microondas)
-porcion intentos --> 0 $
-# intentos colesterol 2 microondas ! {
-  servir #> intentos $
-  intentos ++ $
-}
-
----E Ciclo FOR (guisar)
-# porcion i --> 0 $ i colesterol 3 $ i ++ guisar ! {
-  servir #> i $
-}`,
-  },
-  {
-    id: 'entrada-salida',
-    number: '07',
-    title: 'Instrucciones de Entrada y Salida',
-    subtitle: 'Imprimir con servir #> y leer con <# ponsarten()',
-    badge: 'servir #> • <# ponsarten()',
-    summary:
-      'Muestra resultados o mensajes con servir #> y captura datos desde la Entrada Estándar hacia una variable existente con <# ponsarten().',
-    points: [
-      'Salida: servir #> <expresión> $ imprime resultados numéricos; servir #> "texto" $ imprime literales de cadena.',
-      'Entrada: <variable> <# ponsarten() $ lee una línea desde System.in (en el Editor se alimenta desde el cuadro Entrada Estándar).',
-      'Requisito clave: la variable destino debe haber sido declarada previamente, y cada línea en Entrada Estándar alimenta una llamada a ponsarten().',
-    ],
-    code: `---E Entrada y salida en SlapChop
-porcion numero --> 0 $
-numero <# ponsarten() $
-porcion doble --> numero * 2 $
-servir #> "El doble es:" $
-servir #> doble $`,
-    sampleInput: '42\n',
-  },
+  { label: 'ponsarten()', snippet: 'x <# ponsarten() $', hint: 'Leer desde stdin' },
 ];

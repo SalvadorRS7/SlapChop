@@ -3,62 +3,46 @@ import Navbar from './components/Navbar.jsx';
 import HomeView from './components/HomeView.jsx';
 import TutorialView from './components/TutorialView.jsx';
 import EditorView from './components/EditorView.jsx';
-import { DEMO_TEST_COCI } from './data/slapchopData.js';
 
 export default function App() {
   const [activeView, setActiveView] = useState('home');
-  const [code, setCode] = useState(DEMO_TEST_COCI);
-  const [stdin, setStdin] = useState('');
+  const [externalSnippet, setExternalSnippet] = useState(null);
 
   const handleNavigate = (view) => {
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleTryInEditor = (snippetCode, snippetInput = '') => {
-    setCode(snippetCode);
-    setStdin(snippetInput);
+  const handleTryInEditor = (code, input = '') => {
+    setExternalSnippet({ code, input, version: Date.now() });
     setActiveView('editor');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleResetDemo = () => {
-    setCode(DEMO_TEST_COCI);
-    setStdin('');
-  };
-
   return (
-    <div className="workshop-bg flex min-h-screen flex-col text-[#1C1815]">
+    <div className="lab-grid flex min-h-screen flex-col text-[#F4F3EF]">
       <Navbar activeView={activeView} onNavigate={handleNavigate} />
 
       <main className="flex-1">
         {activeView === 'home' && (
           <HomeView onNavigate={handleNavigate} onTryInEditor={handleTryInEditor} />
         )}
-        {activeView === 'tutorial' && (
-          <TutorialView onNavigate={handleNavigate} onTryInEditor={handleTryInEditor} />
-        )}
-        {activeView === 'editor' && (
-          <EditorView
-            code={code}
-            setCode={setCode}
-            stdin={stdin}
-            setStdin={setStdin}
-            onResetDemo={handleResetDemo}
-          />
-        )}
+        {activeView === 'tutorial' && <TutorialView onTryInEditor={handleTryInEditor} />}
+        {activeView === 'editor' && <EditorView externalSnippet={externalSnippet} />}
       </main>
 
-      <footer className="border-t border-[#E3D8C8] bg-[#FCF8F2] py-5">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-[#5E5249] sm:flex-row sm:px-6 lg:px-8">
-          <p>
-            <strong className="font-display text-sm text-[#1C1815]">SlapChop</strong> (
-            <code className="font-mono font-semibold text-[#C2410C]">.coci</code>) — Taller
-            Culinario de Código • Intérprete ANTLR4 + Java
-          </p>
-          <p>Alcance Semana 1 • Inicio, Recetario de Sintaxis y Estación de Preparación</p>
-        </div>
-      </footer>
+      {activeView !== 'editor' && (
+        <footer className="border-t border-[#232730] bg-[#0B0C0E] py-5">
+          <div className="mx-auto flex max-w-[1600px] flex-col items-center justify-between gap-2 px-4 font-mono text-xs text-[#6B7280] sm:flex-row sm:px-6">
+            <p>
+              <span className="font-bold text-[#F4F3EF]">SLAPCHOP</span> (
+              <span className="text-[#FF551A]">.coci</span>) — Laboratorio Industrial de
+              Compilación • ANTLR4 + Java
+            </p>
+            <p>Inicio • Documentación Interactiva • IDE Completo</p>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }
