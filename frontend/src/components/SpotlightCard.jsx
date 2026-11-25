@@ -1,13 +1,9 @@
 import { useRef } from 'react';
 
 /**
- * Panel con brillo radial que sigue el cursor al estilo Linear sin re-renderizados en React.
+ * Contenedor con iluminación radial de cursor estilo Linear sin re-renderizados.
  */
-export default function SpotlightCard({
-  variant = 'light',
-  className = '',
-  children,
-}) {
+export default function SpotlightCard({ className = '', children }) {
   const containerRef = useRef(null);
 
   const handlePointerMove = (event) => {
@@ -18,8 +14,6 @@ export default function SpotlightCard({
     el.style.setProperty('--my', `${event.clientY - rect.top}px`);
   };
 
-  const overlayClass = variant === 'dark' ? 'spotlight-dark' : 'spotlight-light';
-
   return (
     <div
       ref={containerRef}
@@ -28,7 +22,7 @@ export default function SpotlightCard({
     >
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 z-20 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100 ${overlayClass}`}
+        className="spotlight-obsidian pointer-events-none absolute inset-0 z-20 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
       />
       {children}
     </div>

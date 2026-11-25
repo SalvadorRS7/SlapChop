@@ -24,10 +24,12 @@ export function CociHighlightedPre({
   };
 
   return (
-    <div className={`overflow-hidden rounded-lg border border-white/10 bg-[#0A2540] ${className}`}>
+    <div
+      className={`overflow-hidden rounded-lg border border-white/[0.08] bg-[#0B0C0E] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] ${className}`}
+    >
       {(filename || onTryInEditor) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#071A2E] px-4 py-2.5">
-          <span className="font-mono text-xs font-medium text-[#94A3B8]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#0E0F12] px-4 py-2">
+          <span className="font-mono text-xs font-medium text-[#8A8F98]">
             {filename || 'receta.coci'}
           </span>
 
@@ -35,11 +37,11 @@ export function CociHighlightedPre({
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[11px] font-medium text-[#E2E8F0] transition-colors hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] font-medium text-[#D0D6E0] transition-colors active:scale-[0.98] hover:bg-white/[0.07]"
             >
               {copied ? (
                 <>
-                  <Check className="h-3 w-3 text-[#34D399]" />
+                  <Check className="h-3 w-3 text-[#10B981]" />
                   ¡Copiado!
                 </>
               ) : (
@@ -54,7 +56,7 @@ export function CociHighlightedPre({
               <button
                 type="button"
                 onClick={() => onTryInEditor(code, sampleInput)}
-                className="inline-flex items-center gap-1 rounded-md bg-[#E85D3F] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#D14A2D]"
+                className="inline-flex items-center gap-1 rounded-md bg-[#E85D3F] px-2.5 py-1 text-[11px] font-medium text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] transition-colors active:scale-[0.98] hover:bg-[#F97316]"
               >
                 Probar en el Editor
                 <ArrowRight className="h-3 w-3" />
@@ -64,11 +66,11 @@ export function CociHighlightedPre({
         </div>
       )}
 
-      <div className="navy-scroll flex overflow-x-auto font-mono text-[13px] leading-6">
+      <div className="obsidian-scroll flex overflow-x-auto font-mono text-[13px] leading-6">
         {showLineNumbers && (
           <div
             aria-hidden="true"
-            className="select-none border-r border-white/10 bg-[#071A2E] px-3.5 py-3.5 text-right text-[#64748B]"
+            className="select-none border-r border-white/[0.06] bg-[#090A0C] px-3.5 py-3.5 text-right text-[#4E535C]"
           >
             {lines.map((_, idx) => (
               <div key={idx + 1}>{idx + 1}</div>
@@ -83,7 +85,7 @@ export function CociHighlightedPre({
                   ' '
                 ) : (
                   tokens.map((tok, tokIdx) => (
-                    <span key={tokIdx} className={TOKEN_CLASS_MAP[tok.type] || 'text-[#F8FAFC]'}>
+                    <span key={tokIdx} className={TOKEN_CLASS_MAP[tok.type] || 'text-[#F7F8F8]'}>
                       {tok.value}
                     </span>
                   ))
@@ -158,11 +160,11 @@ const CociCodeEditor = forwardRef(function CociCodeEditor(
   };
 
   return (
-    <div className={`relative flex bg-[#0A2540] ${minHeightClass} ${className}`}>
+    <div className={`relative flex bg-[#0B0C0E] ${minHeightClass} ${className}`}>
       <div
         ref={gutterRef}
         aria-hidden="true"
-        className="w-11 shrink-0 select-none overflow-hidden border-r border-white/10 bg-[#071A2E] py-4 pr-3 text-right font-mono text-[13px] leading-6 text-[#64748B]"
+        className="w-11 shrink-0 select-none overflow-hidden border-r border-white/[0.06] bg-[#090A0C] py-4 pr-3 text-right font-mono text-[13px] leading-6 text-[#4E535C]"
       >
         {Array.from({ length: lineCount }, (_, idx) => (
           <div key={idx + 1}>{idx + 1}</div>
@@ -181,7 +183,7 @@ const CociCodeEditor = forwardRef(function CociCodeEditor(
                 ' '
               ) : (
                 tokens.map((tok, tokIdx) => (
-                  <span key={tokIdx} className={TOKEN_CLASS_MAP[tok.type] || 'text-[#F8FAFC]'}>
+                  <span key={tokIdx} className={TOKEN_CLASS_MAP[tok.type] || 'text-[#F7F8F8]'}>
                     {tok.value}
                   </span>
                 ))
@@ -204,7 +206,7 @@ const CociCodeEditor = forwardRef(function CociCodeEditor(
           autoCorrect="off"
           wrap="off"
           placeholder={placeholder}
-          className="navy-scroll relative z-10 h-full w-full resize-none overflow-auto bg-transparent p-4 font-mono text-[13px] leading-6 text-transparent caret-[#E85D3F] whitespace-pre placeholder:text-[#64748B] selection:bg-[#E85D3F]/30 focus:outline-none"
+          className="obsidian-scroll relative z-10 h-full w-full resize-none overflow-auto bg-transparent p-4 font-mono text-[13px] leading-6 text-transparent caret-[#F97316] whitespace-pre placeholder:text-[#4E535C] selection:bg-[#F97316]/25 focus:outline-none"
         />
       </div>
     </div>

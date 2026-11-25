@@ -21,18 +21,18 @@ const RELOP_WORDS = new Set([
 ]);
 
 export const TOKEN_CLASS_MAP = {
-  comment: 'text-[#64748B] italic',
-  string: 'text-[#34D399]',
-  type: 'text-[#38BDF8] font-medium',
-  keyword: 'text-[#FF785A] font-semibold',
-  boolean: 'text-[#C084FC] font-medium',
-  relop: 'text-[#7DD3FC]',
-  operator: 'text-[#7DD3FC]',
-  terminator: 'text-[#FBBF24] font-bold',
-  delimiter: 'text-[#F472B6]',
+  comment: 'text-[#525866] italic',
+  string: 'text-[#10B981]',
+  type: 'text-[#7DD3FC]',
+  keyword: 'text-[#F97316] font-medium',
+  boolean: 'text-[#C4B5FD]',
+  relop: 'text-[#93C5FD]',
+  operator: 'text-[#93C5FD]',
+  terminator: 'text-[#FBBF24] font-semibold',
+  delimiter: 'text-[#9CA3AF]',
   number: 'text-[#FBBF24]',
-  identifier: 'text-[#F8FAFC]',
-  plain: 'text-[#F8FAFC]',
+  identifier: 'text-[#F7F8F8]',
+  plain: 'text-[#F7F8F8]',
 };
 
 const LINE_TOKEN_REGEX =

@@ -39,7 +39,7 @@ servir #> listo $`,
   },
   {
     id: 'servilleta',
-    label: 'Servilleta (If)',
+    label: 'Servilleta',
     filename: 'servilleta.coci',
     code: `---E Control condicional de temperatura
 porcion temp --> 85 $
@@ -54,7 +54,7 @@ porcion temp --> 85 $
   },
   {
     id: 'guisar',
-    label: 'Guisar (For)',
+    label: 'Guisar',
     filename: 'guisar.coci',
     code: `---E Iteración controlada con guisar
 # porcion i --> 0 $ i colesterol 3 $ i ++ guisar ! {
