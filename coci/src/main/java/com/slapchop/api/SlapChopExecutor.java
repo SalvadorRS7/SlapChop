@@ -70,6 +70,9 @@ public final class SlapChopExecutor {
 
                     if (errorListener.hasErrors() || parser.getNumberOfSyntaxErrors() > 0) {
                         errorMessage = errorListener.getFormattedErrors();
+                        if (errorMessage.isBlank()) {
+                            errorMessage = "Syntax error.";
+                        }
                     } else {
                         slapchopCustomVisitor visitor = new slapchopCustomVisitor();
                         visitor.visit(tree);
@@ -85,7 +88,11 @@ public final class SlapChopExecutor {
                 System.setIn(originalIn);
             }
 
-            return new ExecuteResponse(outputBuffer.toString(StandardCharsets.UTF_8), errorMessage);
+            String output = errorMessage.isEmpty()
+                    ? outputBuffer.toString(StandardCharsets.UTF_8).replace("\r\n", "\n")
+                    : "";
+
+            return new ExecuteResponse(output, errorMessage);
         }
     }
 }

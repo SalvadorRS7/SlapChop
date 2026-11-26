@@ -38,7 +38,6 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
     @Override
     public Integer visitPrograma(ProgramaContext ctx) {
         Objects.requireNonNull(ctx.cocina());
-        System.out.println("Cocina visitada (Linea : " + ctx.getStart().getLine() + ")");
         return visit(ctx.cocina());
     }
 
@@ -46,7 +45,6 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
     public Integer visitCocina(CocinaContext ctx) {
         for (IngredienteContext ingrediente : ctx.ingrediente()) {
             visit(ingrediente);
-            System.out.println("Visitando un ingrediente: " + ingrediente.getText() + " (Linea : " + ctx.getStart().getLine() + ")");
         }
         return 0;
     }
@@ -82,7 +80,6 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         variables.put(nombre, valor);
         tipos.put(nombre, tipo);
 
-        System.out.println("Declaración válida: " + tipo + " " + nombre + " = " + valor + " (Linea : " + ctx.getStart().getLine() + ")");
         return 0;
     }
 
@@ -110,7 +107,6 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         }
 
         variables.put(nombre, valor);
-        System.out.println("Asignación válida: " + nombre + " = " + valor + " (Linea : " + ctx.getStart().getLine() + ")");
         return 0;
     }
 
@@ -200,22 +196,17 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
     @Override
     public Integer visitProporcion(ProporcionContext ctx) {
         if (ctx.PORCION() != null) {
-            int val = Integer.parseInt(ctx.PORCION().getText());
-            System.out.println("Visitando un entero: " + val + " (Linea : " + ctx.getStart().getLine() + ")");
-            return val;
+            return Integer.parseInt(ctx.PORCION().getText());
         } else if (ctx.INGREDIENTE() != null) {
             String id = ctx.INGREDIENTE().getText();
             if (!variables.containsKey(id)) {
                 throw new NoSuchElementException();
             }
-            System.out.println("Visitando una variable: " + id + " (Linea : " + ctx.getStart().getLine() + ")");
             return Objects.requireNonNull(variables.get(id));
         } else if (ctx.PAR_I() != null && ctx.PAR_D() != null) {
-            System.out.println("Visitando una expresión entre paréntesis (Linea : " + ctx.getStart().getLine() + ")");
             return visit(ctx.calculo());
         } else if (ctx.GRAMO() != null) {
             double d = Double.parseDouble(ctx.GRAMO().getText());
-            System.out.println("Visitando un decimal: " + d + " (Linea : " + ctx.getStart().getLine() + ")");
             return Math.toIntExact((long) d);
         } else if (ctx.VERDADERO() != null) {
             return 1;
@@ -229,18 +220,15 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
     public Integer visitLleva(LlevaContext ctx) {
         int resultadoIf = visit(ctx.comparar(0));
         if (resultadoIf != 0) {
-            System.out.println("Condición IF verdadera, ejecutando servilleta (Linea : " + ctx.getStart().getLine() + ")");
             return visit(ctx.cocina(0));
         } else {
             for (int i = 0; i < ctx.ELSEIF().size(); i++) {
                 int resultadoElseIf = visit(ctx.comparar(i + 1));
                 if (resultadoElseIf != 0) {
-                    System.out.println("Condición ELSE IF verdadera, ejecutando trapo (Linea : " + ctx.getStart().getLine() + ")");
                     return visit(ctx.cocina(i + 1));
                 }
             }
             if (ctx.ELSE() != null) {
-                System.out.println("Ejecutando mancha (else) (Linea : " + ctx.getStart().getLine() + ")");
                 return visit(ctx.cocina(ctx.cocina().size() - 1));
             }
         }
@@ -250,42 +238,35 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
     @Override
     public Integer visitCicloFor(CicloForContext ctx) {
         visit(ctx.agregar());
-        String nombre = ctx.incremento().INGREDIENTE().getText();
-        System.out.println("Iniciando ciclo FOR (guisar) con variable: " + nombre + " (Linea : " + ctx.getStart().getLine() + ")");
 
         while (visit(ctx.comparar()) != 0) {
             visit(ctx.cocina());
             visit(ctx.incremento());
         }
 
-        System.out.println("Ciclo FOR (guisar) finalizado.");
         return 0;
     }
 
     @Override
     public Integer visitCicloWhile(CicloWhileContext ctx) {
-        System.out.println("Iniciando ciclo WHILE (microondas) (Linea : " + ctx.getStart().getLine() + ")");
-
         while (visit(ctx.comparar()) != 0) {
-            System.out.println("Condición verdadera");
             visit(ctx.cocina());
         }
 
-        System.out.println("Ciclo WHILE (microondas) finalizado. (Linea : " + ctx.getStart().getLine() + ")");
         return 0;
     }
 
     @Override
     public Integer visitFoto(FotoContext ctx) {
         String textoCrudo = ctx.calculo().getText();
-        if (textoCrudo.startsWith("\"") && textoCrudo.endsWith("\"")) {
+        if (textoCrudo.startsWith("\"") && textoCrudo.endsWith("\"") && textoCrudo.length() >= 2) {
             String cadenaLimpia = textoCrudo.substring(1, textoCrudo.length() - 1);
-            System.out.println("Resultado de servir: " + cadenaLimpia + " (Linea : " + ctx.getStart().getLine() + ")");
+            System.out.println(cadenaLimpia);
             return 0;
         }
 
         int resultado = visit(ctx.calculo());
-        System.out.println("Resultado de servir: " + resultado + " (Linea : " + ctx.getStart().getLine() + ")");
+        System.out.println(resultado);
         return resultado;
     }
 
@@ -302,7 +283,6 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
 
         int valor = Math.addExact(variables.get(nombre), 1);
         variables.put(nombre, valor);
-        System.out.println("Incremento: " + nombre + " = " + valor + " (Linea : " + ctx.getStart().getLine() + ")");
 
         return valor;
     }
@@ -315,7 +295,6 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
             throw new IllegalStateException();
         }
 
-        System.out.print("Ingresa un valor para " + nombre + ": ");
         String input = entrada.nextLine().trim();
         int valor;
 
@@ -332,7 +311,6 @@ public class slapchopCustomVisitor extends slapchopBaseVisitor<Integer> {
         }
 
         variables.put(nombre, valor);
-        System.out.println("Lectura válida: " + nombre + " = " + valor + " (Linea : " + ctx.getStart().getLine() + ")");
 
         return valor;
     }
