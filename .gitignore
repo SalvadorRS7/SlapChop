@@ -1,5 +1,9 @@
-
 node_modules/
 dist/
-
+coci/target/
 target/
+*.class
+*.jar
+*.log
+*.tmp
+.DS_Store

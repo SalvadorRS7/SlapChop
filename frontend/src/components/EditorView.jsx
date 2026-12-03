@@ -4,6 +4,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Download,
+  Eraser,
   FileCode2,
   FolderOpen,
   Loader2,
@@ -129,6 +130,10 @@ export default function EditorView({ externalRequest }) {
     }));
   };
 
+  const handleClearEditor = () => {
+    updateCurrentCode('');
+  };
+
   const handleRestore = () => {
     setFilesState((prev) => ({
       ...prev,
@@ -162,11 +167,18 @@ export default function EditorView({ externalRequest }) {
   };
 
   const handleExportFile = () => {
+    const rawName = (activeFile?.name || '').trim().replace(/\.txt$/i, '');
+    const exportName = rawName
+      ? rawName.toLowerCase().endsWith('.coci')
+        ? rawName
+        : `${rawName}.coci`
+      : 'programa.coci';
+
     const blob = new Blob([currentBuffer.code], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'programa.coci';
+    link.download = exportName;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -304,11 +316,20 @@ export default function EditorView({ externalRequest }) {
 
           <button
             type="button"
+            onClick={handleClearEditor}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-[#8A8F98] transition-all active:scale-[0.98] hover:bg-white/[0.07] hover:text-[#F7F8F8]"
+          >
+            <Eraser className="h-3.5 w-3.5" />
+            Limpiar editor
+          </button>
+
+          <button
+            type="button"
             onClick={handleClear}
             className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-[#8A8F98] transition-all active:scale-[0.98] hover:bg-white/[0.07] hover:text-[#F7F8F8]"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            Limpiar
+            Limpiar consola
           </button>
 
           <button

@@ -239,7 +239,7 @@ export default function TutorialView({ activeIndex, setActiveIndex, onTryInEdito
                       className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F97316] transition-transform active:scale-[0.98] hover:text-[#FB923C]"
                     >
                       <Code2 className="h-3.5 w-3.5" />
-                      Abrir en el Editor completo
+                      Probar código
                     </button>
                   </div>
                 </motion.article>
