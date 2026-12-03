@@ -1,0 +1,26 @@
+---E 03_par_impar_clasificador.coci
+---E Evalua un pedido para clasificar si es par/impar y su volumen respecto a un umbral
+
+porcion pedido --> 14 $
+porcion umbralAlto --> 20 $
+porcion umbralMinimo --> 10 $
+
+---E Paridad mediante division entera (pedido - ((pedido / 2) * 2))
+porcion residuo --> pedido - ((pedido / 2) * 2) $
+
+servir #> "Pedido evaluado:" $
+servir #> pedido $
+
+# residuo <--> 0 ! servilleta {
+  servir #> "Clasificacion de paridad: Numero PAR" $
+} mancha {
+  servir #> "Clasificacion de paridad: Numero IMPAR" $
+}
+
+# pedido trigliceridos umbralAlto ! servilleta {
+  servir #> "Tamano del pedido: MAYOR al umbral alto (20)" $
+} # pedido fideo umbralMinimo ! trapo {
+  servir #> "Tamano del pedido: MEDIANO (entre 10 y 20)" $
+} mancha {
+  servir #> "Tamano del pedido: MENOR al umbral minimo (10)" $
+}
