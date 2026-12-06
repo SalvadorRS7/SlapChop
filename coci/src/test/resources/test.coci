@@ -1,22 +1,24 @@
-# pudin++ $ guisar # porcion pudin --> 5 $ pudin pepino 20 ! {
-xe --> 50 $
-}
-porcion galletas --> 7$
----E Hola
-porcion contador --> 1$
-# galletas servilleta trigliceridos 5  !
-{
-    servir #> "MuchasGalletas"$
-}
-mancha
-{
-    servir #> "PocasGalletas"$
+---E --- FLUJO VALIDO ---
+porcion a --> 10 $
+cebolla b --> tambien $
+a --> (a + 5) * 2 $
+servir #> a $
+
+# a trigliceridos 20 ! servilleta {
+  servir #> 1 $
+} mancha {
+  servir #> 0 $
 }
 
-# contador pepino galletas microondas !
-{
-    servir #> contador$
-    contador --> contador + 1$
+# porcion i --> 0 $ i colesterol 2 $ i ++ guisar ! {
+  servir #> i $
 }
 
-servir #> "Listo"$
+---E --- PRUEBAS DE ERROR (Descomenta una a la vez) ---
+---Eporcion err1 --> 10 / 0 $
+---Eporcion a --> 1 $
+---E servir #> noExiste $
+---E porcion malTipo --> 5 trigliceridos 3 $
+---E b ++ $
+---E porcion raizNeg --> -9 */ 2 $
+---E porcion overflow --> 2147483647 + 1 $

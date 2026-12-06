@@ -1,0 +1,12 @@
+---E 02_factorial.coci
+---E Calcula el factorial de un numero (5! = 120) acumulando multiplicaciones en guisar
+
+porcion numero --> 5 $
+porcion factorial --> 1 $
+
+# porcion i --> 1 $ i pepino numero $ i ++ guisar ! {
+  factorial --> factorial * i $
+}
+
+servir #> "Resultado de 5!:" $
+servir #> factorial $

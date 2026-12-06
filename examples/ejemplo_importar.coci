@@ -1,0 +1,24 @@
+---E Receta de ejemplo lista para importar en el Editor de SlapChop (.coci)
+---E Demuestra variables, aritmetica con parentesis, condicionales, ciclos y salida estandar
+
+porcion platos --> 4 $
+porcion extras --> 2 $
+cebolla servicioActivo --> tambien $
+
+---E Calculo aritmetico agrupado
+porcion raciones --> (platos + extras) * 2 $
+servir #> "Total de raciones preparadas:" $
+servir #> raciones $
+
+---E Evaluacion condicional (servilleta / mancha)
+# raciones fideo 10 ! servilleta {
+  servir #> "Cocina en capacidad alta" $
+} mancha {
+  servir #> "Cocina en capacidad normal" $
+}
+
+---E Ciclo controlado por contador (guisar)
+servir #> "Secuencia de emplatado:" $
+# porcion turno --> 1 $ turno pepino 3 $ turno ++ guisar ! {
+  servir #> turno $
+}

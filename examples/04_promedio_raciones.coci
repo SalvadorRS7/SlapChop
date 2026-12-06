@@ -1,0 +1,19 @@
+---E 04_promedio_raciones.coci
+---E Suma precios de 5 platillos en un ciclo guisar y calcula total y promedio
+
+porcion cantidadPlatillos --> 5 $
+porcion total --> 0 $
+porcion precioActual --> 0 $
+porcion promedio --> 0 $
+
+# porcion i --> 1 $ i pepino cantidadPlatillos $ i ++ guisar ! {
+  precioActual --> 80 + (i * 20) $
+  total --> total + precioActual $
+}
+
+promedio --> total / cantidadPlatillos $
+
+servir #> "Total acumulado de la orden:" $
+servir #> total $
+servir #> "Promedio por platillo:" $
+servir #> promedio $

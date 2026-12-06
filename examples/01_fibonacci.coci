@@ -1,0 +1,14 @@
+---E 01_fibonacci.coci
+---E Genera y muestra los primeros 8 terminos de la serie de Fibonacci con guisar
+
+porcion actual --> 0 $
+porcion siguiente --> 1 $
+porcion temp --> 0 $
+
+servir #> "Serie de Fibonacci (primeros 8 terminos):" $
+# porcion i --> 1 $ i pepino 8 $ i ++ guisar ! {
+  servir #> actual $
+  temp --> actual + siguiente $
+  actual --> siguiente $
+  siguiente --> temp $
+}
